@@ -1,4 +1,4 @@
-import {LEVELS,TUNE,makeState,tick,ferryRect,shadowSurface,normaliseSave} from '../engine.mjs';
+import {LEVELS,TUNE,makeState,tick,ferryRect,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage} from '../engine.mjs';
 function assert(b,m){if(!b)throw Error(m)}
 function qa(){const out=[];const test=(name,f)=>{f();out.push(name)};const step=(s,n,i={})=>{for(let j=0;j<n;j++)tick(s,j===0?i:{dir:i.dir})};
 test("idle and floor",()=>{let s=makeState();step(s,60);assert(s.grounded&&s.y===310&&s.x===55,"floor")});
@@ -18,9 +18,32 @@ if(k===4){const p=ferryRect(LEVELS[k],s.time);if(stage===0&&s.x>=465){stage=1;di
 if(k===5){if(s.grounded&&((s.x>370&&s.x<410)||(s.x>1550&&s.x<1600)))jump=true;if(s.x>680&&s.x<755)act=true}
 tick(s,{dir,jump,act});assert(!s.falls,"fall level "+k)}
 assert(s.finished,"not finished "+k+" x "+s.x);return s}
-test("all six levels traversable",()=>{for(let k=0;k<LEVELS.length;k++)traversal(k)});
+test("original six levels traversable",()=>{for(let k=0;k<6;k++)traversal(k)});
 test("shadow respects terrain and bridge state",()=>{let s=makeState(1);s.x=740;s.y=220;assert(shadowSurface(LEVELS[1],s)===null,"void");s.lever=true;assert(shadowSurface(LEVELS[1],s)?.y===350,"bridge");s.x=440;s.y=175;assert(shadowSurface(LEVELS[1],s)?.y===248,"nearest raised platform");s.y=370;assert(shadowSurface(LEVELS[1],s)===null,"below ground");let b=makeState(4);b.x=480;b.y=210;assert(shadowSurface(LEVELS[4],b)?.y===300,"raft shadow")});
 test("raft carries stationary rider",()=>{let s=makeState(4);s.x=480;s.y=260;s.grounded=true;let off=s.x-ferryRect(LEVELS[4],s.time)[0];step(s,100);assert(s.grounded&&Math.abs(s.x-ferryRect(LEVELS[4],s.time)[0]-off)<.01,"ride")});
-test("save migration and bounds",()=>{let s=normaliseSave({next:2,best:[2,3,1]});assert(s.next===3&&s.best.length===6&&s.best[2]===1,"migration");assert(normaliseSave({next:2,best:[2,3,0]}).next===2,"unfinished old save");assert(normaliseSave({next:99,best:[99]}).next===5,"bound")});
+test("save migration and bounds",()=>{let s=normaliseSave({next:2,best:[2,3,1]});assert(s.next===3&&s.best.length===LEVELS.length&&s.best[2]===1,"migration");assert(normaliseSave({next:2,best:[2,3,0]}).next===2,"unfinished old save");assert(normaliseSave({next:99,best:[99]}).next===LEVELS.length-1,"bound")});
+
+// Real mechanics tested with the same tick function used by the game.
+test("heartlight required for exit",()=>{const l=LEVELS[6],s=makeState(6);s.x=l.exit;s.y=310;step(s,3);assert(!s.finished,"locked");s.x=l.core[0];s.y=l.core[1]-20;step(s,1);assert(s.core,"collect");s.x=l.exit;s.y=310;s.vy=0;step(s,3);assert(s.finished,"unlocked")});
+test("two local switches and bridge state",()=>{const l=LEVELS[8],s=makeState(8);assert(!actionTarget(l,s),"remote");for(let k=0;k<2;k++){s.x=l.switches[k].x;s.y=310;step(s,1,{act:true});assert(s.activated.includes(k),"switch "+k)}s.y=600;step(s,1);assert(s.activated.length===2,"persistent")});
+test("thorn and pod warning phases",()=>{const p={period:4,offset:0};assert(thornPhase(p,0)==="safe"&&thornPhase(p,2)==="warn"&&thornPhase(p,3)==="active","thorn");assert(podPose(p,2.4).state==="warn"&&podPose(p,3.3).state==="fall","pod")});
+test("shield absorbs one hit; next hit returns to checkpoint",()=>{let s=makeState(6);s.shield=true;assert(!damage(s)&&!s.shield&&s.falls===0,"shield");assert(!damage(s),"grace");s.grace=0;assert(damage(s)&&s.falls===1&&s.x===s.checkpoint,"respawn")});
+test("brush conceals stationary Navi",()=>{let s=makeState(6);s.x=480;step(s,4);assert(s.hidden,"hidden");step(s,25,{dir:1});assert(!s.hidden,"moving visible")});
+test("brambleback can be stunned from above",()=>{let s=makeState(6);const p=LEVELS[6].predators[0];s.x=predatorPose(p,0).x;s.y=275;s.vy=300;step(s,6);assert(s.stunned.includes(0)&&s.vy<0,"stomp")});
+test("old six-level progress migrates",()=>{const o=normaliseSave({next:5,best:[1,1,1,1,1,1]});assert(o.next===6&&o.completed[5],"six migration")});
+function advancedRoute(k){const l=LEVELS[k],s=makeState(k);let lastX=s.x,stuck=0;for(let n=0;n<16000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s);
+ const edge=l.solids.find(([x,y,w,h])=>y===350&&h>45&&s.x>=x&&s.x<x+w);
+ if(edge&&s.grounded&&edge[0]+edge[2]-s.x<38&&edge[0]+edge[2]<l.width-5){const bridge=(l.switches||[]).some((p,j)=>p.bridge[0]===edge[0]+edge[2]&&s.activated.includes(j));if(!bridge)jump=true}
+ if(s.grounded&&!s.core&&l.core[1]<290&&s.x>l.core[0]-100&&s.x<l.core[0]-40)jump=true;
+ if(!s.core&&s.x>l.core[0]+15){dir=-1;if(s.grounded)jump=true}
+ for(const p of l.thorns||[]){if(s.grounded&&p.x-s.x>20&&p.x-s.x<85)jump=true}
+ for(const p of l.predators||[]){const e=predatorPose(p,s.time);if(p.kind==='bramble'&&s.grounded&&e.x-s.x>10&&e.x-s.x<100)jump=true}
+ // Wait outside the falling-pod column during its telegraphed descent.
+ for(const p of l.pods||[]){const q=podPose(p,s.time);if(p.x-s.x>35&&p.x-s.x<85&&(q.state==='warn'||q.state==='fall'))dir=0}
+ tick(s,{dir,jump,act});if(Math.abs(s.x-lastX)<.001)stuck++;else stuck=0;lastX=s.x;
+ if(stuck>1000||s.falls>14)throw Error("route stuck "+k+" x="+s.x+" falls="+s.falls+" core="+s.core+" t="+s.time)}
+ assert(s.finished,"advanced route "+k+" x="+s.x+" falls="+s.falls+" core="+s.core);return s}
+test("all four new worlds can be completed",()=>{for(let k=6;k<LEVELS.length;k++){const s=advancedRoute(k);console.log("route "+(k+1)+" retries "+s.falls+" time "+s.time.toFixed(2))}});
+
 return out}
 for(const n of qa()) console.log('PASS '+n);

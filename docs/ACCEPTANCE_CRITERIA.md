@@ -6,3 +6,5 @@ Ghost control gate: no persistent movement/jump chrome; drag relative to first c
 Immersion gate: no floating gameplay words or event messages; contextual interaction symbol remains available in range during play; menu help and progression panels remain available.
 
 Expansion gate: all six levels traversable, raft carries standing player, shadow absent in void and present on real platforms/activated bridges, existing save migration, no hardcoded level count. Device gameplay remains pending.
+
+Living-world gate: core required for exit, local switches and persistent bridge state, readable hazard warning phases, shield/grace and retry, hiding/stomp, all old and new levels traversable; ghost controls and shadow remain intact. Mobile validation of visual telegraph and encounter difficulty pending.

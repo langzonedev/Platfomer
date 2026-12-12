@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Tavi: The Wandering World",
-  "short_name": "Tavi",
+  "name": "Navi: The Wandering World",
+  "short_name": "Navi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

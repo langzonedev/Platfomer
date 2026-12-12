@@ -1,7 +1,7 @@
-# Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.2.0 world expansion candidate, 13 December 2026.
+# Navi: The Wandering World (Platfomer)
+Lang Systems Arcade • v0.3.0 living world candidate, 13 December 2026.
 
-Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Six short levels, optional waylights, a watermill bridge, spring flowers, coastal stepping stones and a moving cable raft. No accounts, dependencies, external assets or backend.
+Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Ten levels: six introductory chapters and four longer wilderness chapters. Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
 ## Run
 From repo root, run `python -m http.server 8000` and open http://localhost:8000. Direct file opening is not supported because the browser loads ES modules. For phone testing use a static HTTPS host or the PC's LAN IP on a trusted network (offline service worker requires secure context). Pages: https://langzonedev.github.io/Platfomer/.
@@ -14,3 +14,5 @@ Drag anywhere on the left half from the initial touch (floating origin), or use 
 Gameplay has no floating text, tutorial prompts or event notifications. Discover the level through visual cues; control guidance stays on the menu. Context action remains visible when available.
 
 Shadows project only onto actual terrain, bridges and moving platforms, with edge clipping and distance fade. Existing three-level saves migrate; an old completed final level with zero collected waylights cannot be distinguished from an unfinished one and may need replaying.
+
+See [world bible](docs/WORLD_BIBLE.md). No new permanent controls or gameplay text. Legacy storage key remains unchanged. Test new chapters in landscape; timing and difficulty need device feedback.

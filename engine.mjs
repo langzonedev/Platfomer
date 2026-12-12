@@ -83,7 +83,12 @@ export const LEVELS=[
         350,
         "A little leap goes a long way."
       ]
-    ]
+    ],
+    "core": [
+      1342,
+      310
+    ],
+    "switches": []
   },
   {
     "title": "The Sleeping Mill",
@@ -173,7 +178,12 @@ export const LEVELS=[
         490,
         "That handle looks useful."
       ]
-    ]
+    ],
+    "core": [
+      1392,
+      310
+    ],
+    "switches": []
   },
   {
     "title": "Cloudbell Grove",
@@ -257,7 +267,12 @@ export const LEVELS=[
         470,
         "Run onto the cloudbell."
       ]
-    ]
+    ],
+    "core": [
+      1482,
+      310
+    ],
+    "switches": []
   },
   {
     "title": "Ripple Coast",
@@ -340,7 +355,12 @@ export const LEVELS=[
       690,
       1100
     ],
-    "signs": []
+    "signs": [],
+    "core": [
+      1562,
+      310
+    ],
+    "switches": []
   },
   {
     "title": "Copperpeak Crossing",
@@ -426,7 +446,12 @@ export const LEVELS=[
       870,
       1430
     ],
-    "signs": []
+    "signs": [],
+    "core": [
+      1612,
+      310
+    ],
+    "switches": []
   },
   {
     "title": "The Lantern Reach",
@@ -530,22 +555,616 @@ export const LEVELS=[
       1110,
       1750
     ],
-    "signs": []
+    "signs": [],
+    "core": [
+      1882,
+      310
+    ],
+    "switches": []
+  },
+  {
+    "signs": [],
+    "title": "Bramble Hollow",
+    "desc": "Carry the heartlight",
+    "width": 3200,
+    "theme": 6,
+    "start": 55,
+    "exit": 3090,
+    "solids": [
+      [
+        0,
+        350,
+        950,
+        100
+      ],
+      [
+        1030,
+        350,
+        1020,
+        100
+      ],
+      [
+        2130,
+        350,
+        1070,
+        100
+      ],
+      [
+        280,
+        286,
+        100,
+        18
+      ],
+      [
+        1320,
+        285,
+        110,
+        18
+      ],
+      [
+        2660,
+        280,
+        140,
+        18
+      ]
+    ],
+    "seeds": [
+      [
+        180,
+        306
+      ],
+      [
+        330,
+        253
+      ],
+      [
+        790,
+        306
+      ],
+      [
+        1180,
+        306
+      ],
+      [
+        1370,
+        251
+      ],
+      [
+        2250,
+        306
+      ],
+      [
+        2710,
+        247
+      ],
+      [
+        2940,
+        306
+      ]
+    ],
+    "checks": [
+      420,
+      1100,
+      1700,
+      2200,
+      2850
+    ],
+    "core": [
+      2730,
+      240
+    ],
+    "predators": [
+      {
+        "kind": "bramble",
+        "left": 550,
+        "right": 720,
+        "y": 350,
+        "period": 3.6,
+        "offset": 0
+      },
+      {
+        "kind": "bramble",
+        "left": 1450,
+        "right": 1600,
+        "y": 350,
+        "period": 3.8,
+        "offset": 1
+      }
+    ],
+    "brush": [
+      [
+        440,
+        95
+      ],
+      [
+        1400,
+        75
+      ]
+    ],
+    "thorns": [
+      {
+        "x": 1840,
+        "w": 64,
+        "period": 3.4,
+        "offset": 0
+      }
+    ],
+    "shells": [
+      1230
+    ]
+  },
+  {
+    "signs": [],
+    "title": "The Shivering Canopy",
+    "desc": "Find shelter beneath the canopy",
+    "width": 3400,
+    "theme": 7,
+    "start": 55,
+    "exit": 3290,
+    "solids": [
+      [
+        0,
+        350,
+        1000,
+        100
+      ],
+      [
+        1080,
+        350,
+        1200,
+        100
+      ],
+      [
+        2360,
+        350,
+        1040,
+        100
+      ],
+      [
+        350,
+        285,
+        100,
+        18
+      ],
+      [
+        1190,
+        282,
+        125,
+        18
+      ],
+      [
+        2990,
+        280,
+        150,
+        18
+      ]
+    ],
+    "seeds": [
+      [
+        180,
+        306
+      ],
+      [
+        405,
+        250
+      ],
+      [
+        850,
+        306
+      ],
+      [
+        1245,
+        250
+      ],
+      [
+        1770,
+        306
+      ],
+      [
+        2190,
+        306
+      ],
+      [
+        2630,
+        306
+      ],
+      [
+        3060,
+        246
+      ]
+    ],
+    "checks": [
+      420,
+      1120,
+      1690,
+      2400,
+      3150
+    ],
+    "core": [
+      3070,
+      240
+    ],
+    "predators": [
+      {
+        "kind": "kite",
+        "left": 1840,
+        "right": 2110,
+        "y": 265,
+        "period": 4.4,
+        "offset": 0
+      }
+    ],
+    "brush": [
+      [
+        1750,
+        100
+      ],
+      [
+        2140,
+        90
+      ]
+    ],
+    "pods": [
+      {
+        "x": 620,
+        "period": 4.2,
+        "offset": 0
+      },
+      {
+        "x": 1530,
+        "period": 4.8,
+        "offset": 1
+      },
+      {
+        "x": 2680,
+        "period": 4.4,
+        "offset": 2
+      }
+    ],
+    "shells": [
+      1170,
+      2500
+    ]
+  },
+  {
+    "signs": [],
+    "title": "The Rootworks",
+    "desc": "Reconnect the buried channels",
+    "width": 3500,
+    "theme": 8,
+    "start": 55,
+    "exit": 3390,
+    "solids": [
+      [
+        0,
+        350,
+        1000,
+        100
+      ],
+      [
+        1220,
+        350,
+        1000,
+        100
+      ],
+      [
+        2440,
+        350,
+        1060,
+        100
+      ],
+      [
+        590,
+        285,
+        105,
+        18
+      ],
+      [
+        1300,
+        285,
+        100,
+        18
+      ],
+      [
+        3100,
+        280,
+        145,
+        18
+      ]
+    ],
+    "seeds": [
+      [
+        200,
+        306
+      ],
+      [
+        640,
+        251
+      ],
+      [
+        850,
+        306
+      ],
+      [
+        1350,
+        251
+      ],
+      [
+        1900,
+        306
+      ],
+      [
+        2050,
+        306
+      ],
+      [
+        2600,
+        306
+      ],
+      [
+        3160,
+        245
+      ]
+    ],
+    "checks": [
+      680,
+      1280,
+      1950,
+      2500,
+      3260
+    ],
+    "core": [
+      3170,
+      240
+    ],
+    "switches": [
+      {
+        "x": 845,
+        "y": 350,
+        "bridge": [
+          1000,
+          350,
+          220,
+          22
+        ]
+      },
+      {
+        "x": 2050,
+        "y": 350,
+        "bridge": [
+          2220,
+          350,
+          220,
+          22
+        ]
+      }
+    ],
+    "predators": [
+      {
+        "kind": "bramble",
+        "left": 1700,
+        "right": 1840,
+        "y": 350,
+        "period": 4,
+        "offset": 0
+      }
+    ],
+    "brush": [
+      [
+        1610,
+        80
+      ]
+    ],
+    "thorns": [
+      {
+        "x": 1510,
+        "w": 62,
+        "period": 3.7,
+        "offset": 0
+      },
+      {
+        "x": 2760,
+        "w": 65,
+        "period": 3.8,
+        "offset": 1
+      }
+    ],
+    "shells": [
+      1400,
+      2550
+    ]
+  },
+  {
+    "signs": [],
+    "title": "Heart of the Reach",
+    "desc": "Return the light to the mother tree",
+    "width": 4060,
+    "theme": 9,
+    "start": 55,
+    "exit": 3940,
+    "solids": [
+      [
+        0,
+        350,
+        1000,
+        100
+      ],
+      [
+        1080,
+        350,
+        900,
+        100
+      ],
+      [
+        2200,
+        350,
+        1000,
+        100
+      ],
+      [
+        3280,
+        350,
+        780,
+        100
+      ],
+      [
+        350,
+        285,
+        100,
+        18
+      ],
+      [
+        1400,
+        285,
+        110,
+        18
+      ],
+      [
+        3590,
+        280,
+        150,
+        18
+      ]
+    ],
+    "seeds": [
+      [
+        180,
+        306
+      ],
+      [
+        400,
+        251
+      ],
+      [
+        830,
+        306
+      ],
+      [
+        1455,
+        250
+      ],
+      [
+        1830,
+        306
+      ],
+      [
+        2500,
+        306
+      ],
+      [
+        3050,
+        306
+      ],
+      [
+        3650,
+        246
+      ]
+    ],
+    "checks": [
+      420,
+      1150,
+      1750,
+      2290,
+      2900,
+      3360,
+      3780
+    ],
+    "core": [
+      3670,
+      240
+    ],
+    "switches": [
+      {
+        "x": 1850,
+        "y": 350,
+        "bridge": [
+          1980,
+          350,
+          220,
+          22
+        ]
+      }
+    ],
+    "predators": [
+      {
+        "kind": "bramble",
+        "left": 550,
+        "right": 730,
+        "y": 350,
+        "period": 3.8,
+        "offset": 0
+      },
+      {
+        "kind": "kite",
+        "left": 2470,
+        "right": 2750,
+        "y": 265,
+        "period": 4.7,
+        "offset": 1
+      }
+    ],
+    "brush": [
+      [
+        455,
+        80
+      ],
+      [
+        2370,
+        100
+      ]
+    ],
+    "pods": [
+      {
+        "x": 1590,
+        "period": 4.3,
+        "offset": 0
+      },
+      {
+        "x": 3090,
+        "period": 4.5,
+        "offset": 1
+      }
+    ],
+    "thorns": [
+      {
+        "x": 1300,
+        "w": 62,
+        "period": 3.5,
+        "offset": 0
+      },
+      {
+        "x": 2880,
+        "w": 65,
+        "period": 3.8,
+        "offset": 1
+      }
+    ],
+    "shells": [
+      1200,
+      2310,
+      3400
+    ]
   }
 ];
 export const TUNE={"speed":242,"accel":1950,"brake":2450,"airAccel":1400,"gravity":1480,"jump":545,"cut":0.48,"coyote":0.105,"buffer":0.12,"step":0.008333333333333333};
-function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0};}
+function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],stunned:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0};}
 function near(a,b,c){return Math.abs(a-b)<c}
 function ferryRect(l,time){if(!l.ferry)return null;const p=l.ferry;const x=p.left+(p.right-p.left)*(.5-.5*Math.cos(time*Math.PI*2/p.period));return [x,p.y,p.w,p.h]}
-function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);const ferry=ferryRect(l,s.time);if(ferry)out.push(ferry);return out}
+function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(s.activated?.includes(k))out.push(l.switches[k].bridge);const ferry=ferryRect(l,s.time);if(ferry)out.push(ferry);return out}
 function shadowSurface(l,s){const feet=s.y+40;let best=null;for(const [x,y,w,h] of solidRects(l,s)){if(s.x<x||s.x>x+w||y<feet-1||y-feet>165)continue;if(!best||y<best.y)best={x,y,w,h,distance:Math.max(0,y-feet)}}return best}
-function normaliseSave(o){const best=Array(LEVELS.length).fill(0);if(Array.isArray(o?.best))for(let k=0;k<best.length;k++)if(Number.isFinite(o.best[k]))best[k]=Math.max(0,Math.min(LEVELS[k].seeds.length,Math.floor(o.best[k])));let next=Number.isInteger(o?.next)?Math.max(0,Math.min(LEVELS.length-1,o.next)):0;if(o?.best?.length===3&&next===2&&best[2]>0)next=3;return {next,best}}
-function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coyote:0,grounded:false,wasGrounded:false,notice:"Try again — you've got this.",noticeTime:1.4});s.falls++;}
+function phase(time,period,offset=0){return ((time+offset)%period+period)%period/period}
+function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.right-p.left)*(.5-.5*Math.cos(q*Math.PI*2));const y=p.kind==='kite'?p.y+55*Math.pow(Math.max(0,Math.sin(q*Math.PI*2)),4):p.y-15;return {x,y,face:q<.5?1:-1}}
+function thornPhase(p,time){const q=phase(time,p.period,p.offset);return q<.42?'safe':q<.65?'warn':q<.91?'active':'safe'}
+function podPose(p,time){const q=phase(time,p.period,p.offset);if(q<.47)return {state:'idle',y:130};if(q<.70)return {state:'warn',y:130};if(q<.91)return {state:'fall',y:130+245*Math.pow((q-.70)/.21,2)};return {state:'spent',y:390}}
+function actionTarget(l,s){if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&near(s.x,p.x,75)&&near(s.y+40,p.y,75))return {kind:'switch',index:k}}return null}
+function damage(s){if(s.grace>0)return false;if(s.shield){s.shield=false;s.grace=1.35;s.hitFlash=.4;return false}respawn(s);return true}
+function normaliseSave(o){const best=Array(LEVELS.length).fill(0);if(Array.isArray(o?.best))for(let k=0;k<best.length;k++)if(Number.isFinite(o.best[k]))best[k]=Math.max(0,Math.min(LEVELS[k].seeds.length,Math.floor(o.best[k])));let next=Number.isInteger(o?.next)?Math.max(0,Math.min(LEVELS.length-1,o.next)):0;const completed=Array(LEVELS.length).fill(false);for(let k=0;k<completed.length;k++)completed[k]=Boolean(o?.completed?.[k]||k<next);if([3,6].includes(o?.best?.length)&&next===o.best.length-1&&best[next]>0){completed[next]=true;next++}if(completed[next]&&next<LEVELS.length-1)next++;return {next,best,completed}}
+function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coyote:0,grounded:false,wasGrounded:false,notice:"Try again — you've got this.",noticeTime:1.4,shield:false,shellsTaken:[],grace:1,hidden:false,hitFlash:.35});s.falls++;}
 function tick(s,i,dt=TUNE.step){
  if(s.finished)return;
  const l=LEVELS[s.index],w=27,h=40;
  const oldFerry=ferryRect(l,s.time);s.time+=dt;const newFerry=ferryRect(l,s.time);
- if(oldFerry&&s.grounded&&Math.abs(s.y+h-oldFerry[1])<=1&&s.x+w/2>oldFerry[0]+2&&s.x-w/2<oldFerry[0]+oldFerry[2]-2)s.x+=newFerry[0]-oldFerry[0];s.noticeTime=Math.max(0,s.noticeTime-dt);s.squash=Math.max(0,s.squash-dt*4);
+ if(oldFerry&&s.grounded&&Math.abs(s.y+h-oldFerry[1])<=1&&s.x+w/2>oldFerry[0]+2&&s.x-w/2<oldFerry[0]+oldFerry[2]-2)s.x+=newFerry[0]-oldFerry[0];s.grace=Math.max(0,s.grace-dt);s.hitFlash=Math.max(0,s.hitFlash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.squash=Math.max(0,s.squash-dt*4);
  const d=Math.max(-1,Math.min(1,i.dir||0));if(Math.abs(d)>.05)s.face=d>0?1:-1;
  const target=d*TUNE.speed,a=s.grounded?(Math.abs(d)>.05?TUNE.accel:TUNE.brake):TUNE.airAccel;
  s.vx+=Math.max(-a*dt,Math.min(a*dt,target-s.vx));
@@ -553,7 +1172,7 @@ function tick(s,i,dt=TUNE.step){
  s.buffer=i.jump?TUNE.buffer:Math.max(0,s.buffer-dt);
  if(s.buffer>0&&s.coyote>0){s.vy=-TUNE.jump;s.grounded=false;s.coyote=0;s.buffer=0;s.squash=0}
  if(i.release&&s.vy<0)s.vy*=TUNE.cut;
- if(i.act&&l.lever&&near(s.x,l.lever[0],75)&&near(s.y+h,l.lever[1],75)&&!s.lever){s.lever=true;s.notice="The mill is awake!";s.noticeTime=2}
+ if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch')s.activated.push(a.index)}
  const solids=solidRects(l,s);let nx=s.x+s.vx*dt;
  for(const [x,y,sw,sh] of solids){if(sh<50||s.y+h<=y+2||s.y>=y+sh)continue;if(s.x+w/2<=x&&nx+w/2>x){nx=x-w/2;s.vx=0}if(s.x-w/2>=x+sw&&nx-w/2<x+sw){nx=x+sw+w/2;s.vx=0}}
  s.x=Math.max(w/2,Math.min(l.width-w/2,nx));
@@ -562,9 +1181,16 @@ function tick(s,i,dt=TUNE.step){
  s.y=ny;
  if(l.spring&&s.grounded&&near(s.x,l.spring[0],28)&&near(s.y+h,l.spring[1],5)){s.vy=-805;s.grounded=false;s.coyote=0;s.notice="Boing!";s.noticeTime=.75}
  s.wasGrounded=s.grounded;
+ s.hidden=Boolean(s.grounded&&Math.abs(s.vx)<28&&(l.brush||[]).some(([x,w])=>s.x>=x&&s.x<=x+w));
+ for(let k=0;k<(l.shells||[]).length;k++){if(!s.shellsTaken.includes(k)&&near(s.x,l.shells[k],24)&&near(s.y+20,315,28)){s.shellsTaken.push(k);s.shield=true}}
+ if(l.core&&!s.core&&near(s.x,l.core[0],30)&&near(s.y+20,l.core[1],34))s.core=true;
+ for(let k=0;k<(l.predators||[]).length;k++){if(s.stunned.includes(k))continue;const p=l.predators[k],e=predatorPose(p,s.time),top=e.y-(p.kind==='kite'?15:13);if(p.kind==='bramble'&&s.vy>0&&old<=top+8&&s.y+h>=top&&near(s.x,e.x,25)){s.y=top-h;s.vy=-410;s.grounded=false;s.stunned.push(k);continue}if(!s.hidden&&near(s.x,e.x,25)&&near(s.y+20,e.y,24)&&damage(s))return}
+ for(const p of l.thorns||[]){if(thornPhase(p,s.time)==='active'&&s.x+10>p.x&&s.x-10<p.x+p.w&&s.y+h>323&&s.y<350&&damage(s))return}
+ for(const p of l.pods||[]){const e=podPose(p,s.time);if(e.state==='fall'&&near(s.x,p.x,25)&&near(s.y+20,e.y,32)&&damage(s))return}
+
  for(let k=0;k<l.seeds.length;k++){const [x,y]=l.seeds[k];if(!s.collected.includes(k)&&near(s.x,x,28)&&near(s.y+20,y,32))s.collected.push(k)}
  for(const x of l.checks){if(s.grounded&&near(s.x,x,28)&&x>s.checkpoint){s.checkpoint=x;s.notice="Waystone lit";s.noticeTime=1.2}}
  if(s.y>505){respawn(s);return}
- if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever))s.finished=true;
+ if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
 }
-export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave};
+export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage};
