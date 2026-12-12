@@ -25,6 +25,6 @@ console.log('PASS invisible zones, floating drag, simultaneous touch, cancellati
 assert.doesNotMatch(html,/id="hint"/);assert.doesNotMatch(css,/#hint/);assert.doesNotMatch(source,/\$\('hint'\)/);
 const hudSource=source.slice(source.indexOf('function updateHUD()'),source.indexOf('function frame('));
 const hudEls={chapter:{},seeds:{},act:{}};
-const hud=vm.createContext({$:id=>hudEls[id],LEVELS:[{title:'Test',lever:[100,350]}],s:{index:0,x:100,y:310,lever:false,collected:[]},mode:'play'});
+const hud=vm.createContext({$:id=>hudEls[id],LEVELS:[{title:'Test',lever:[100,350],seeds:[]}],s:{index:0,x:100,y:310,lever:false,collected:[]},mode:'play'});
 vm.runInContext(hudSource+';updateHUD()',hud);assert.equal(hudEls.act.hidden,false);hud.s.x=0;vm.runInContext('updateHUD()',hud);assert.equal(hudEls.act.hidden,true);hud.s.x=100;hud.mode='pause';vm.runInContext('updateHUD()',hud);assert.equal(hudEls.act.hidden,true);
 console.log('PASS no floating text; context action available only during play in range');

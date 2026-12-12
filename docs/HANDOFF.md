@@ -6,3 +6,6 @@ Operator liked first pass but requested removal of intrusive controls. Invisible
 
 ## v0.1.2 — immersion feedback
 Removed the floating message element and its renderer (tutorial hints, checkpoint/retry messages and puzzle notices). Kept level/collectible HUD, menu guidance, visual feedback and contextual action symbol. No mechanics or level changes. Bumped service worker cache; added UI regression. Actual phone experience pending operator verification.
+
+## v0.2.0 — world expansion
+Added Ripple Coast (stepping stones), Copperpeak Crossing (moving raft) and The Lantern Reach (combined mechanics). Shared collision/visual/shadow surfaces; shadow clipped to real receiver and faded with height, absent in voids. Expanded save migration and dynamic progression. Old final level with zero collected waylights may need replay because v0.1.x did not persist completion separately. No controls or floating messages restored. Scripted six-level routes validated in authoring isolate; real phone difficulty, art and performance remain human gates.

@@ -1,7 +1,7 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.1.2 immersion candidate, 13 December 2026.
+Lang Systems Arcade • v0.2.0 world expansion candidate, 13 December 2026.
 
-Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Three short levels, optional waylights, a watermill bridge and a spring-flower crossing. No accounts, dependencies, external assets or backend.
+Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Six short levels, optional waylights, a watermill bridge, spring flowers, coastal stepping stones and a moving cable raft. No accounts, dependencies, external assets or backend.
 
 ## Run
 From repo root, run `python -m http.server 8000` and open http://localhost:8000. Direct file opening is not supported because the browser loads ES modules. For phone testing use a static HTTPS host or the PC's LAN IP on a trusted network (offline service worker requires secure context). Pages: https://langzonedev.github.io/Platfomer/.
@@ -12,3 +12,5 @@ Drag anywhere on the left half from the initial touch (floating origin), or use 
 `node tests/engine.test.mjs` — deterministic physics and scripted completion checks. See [handoff](docs/HANDOFF.md), [acceptance](docs/ACCEPTANCE_CRITERIA.md), [architecture](docs/ARCHITECTURE.md) and [product brief](docs/PRODUCT_BRIEF.md). Source candidate, not verified public release.
 
 Gameplay has no floating text, tutorial prompts or event notifications. Discover the level through visual cues; control guidance stays on the menu. Context action remains visible when available.
+
+Shadows project only onto actual terrain, bridges and moving platforms, with edge clipping and distance fade. Existing three-level saves migrate; an old completed final level with zero collected waylights cannot be distinguished from an unfinished one and may need replaying.

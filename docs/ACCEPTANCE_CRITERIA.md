@@ -4,3 +4,5 @@ Automated: stable floor, acceleration/brake, variable jump, coyote time, jump bu
 Ghost control gate: no persistent movement/jump chrome; drag relative to first contact; independent simultaneous touch; release/cancel/blur reset; contextual action above touch zones; menu and pause remain accessible. Automated mocked events complement, not replace, Android testing.
 
 Immersion gate: no floating gameplay words or event messages; contextual interaction symbol remains available in range during play; menu help and progression panels remain available.
+
+Expansion gate: all six levels traversable, raft carries standing player, shadow absent in void and present on real platforms/activated bridges, existing save migration, no hardcoded level count. Device gameplay remains pending.
