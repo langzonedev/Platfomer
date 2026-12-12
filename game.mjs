@@ -2,19 +2,20 @@ import {LEVELS,TUNE,makeState,tick} from './engine.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene'),g=canvas.getContext('2d'),keys=new Set();
 let save={next:0,best:[0,0,0]};try{const o=JSON.parse(localStorage.getItem('tavi-v1'));if(o&&Number.isInteger(o.next)&&o.next>=0&&o.next<3&&Array.isArray(o.best)&&o.best.length===3)save=o}catch{}
 let s=makeState(save.next),mode='menu',camera=0,W=800,scale=1,dpr=1,dir=0,moveId=null,jumpId=null,queuedJump=false,queuedRelease=false,queuedAct=false,jumpHeld=false,last=0,acc=0;
+let moveOrigin=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(canvas.clientWidth*dpr);canvas.height=Math.round(canvas.clientHeight*dpr);scale=canvas.clientHeight/450||1;W=canvas.clientWidth/scale}
 addEventListener('resize',resize);resize();
-function clear(){keys.clear();dir=0;moveId=null;jumpId=null;jumpHeld=false;queuedJump=queuedRelease=queuedAct=false;$('stick').style.transform='';$('jump').classList.remove('pressed')}
-function pressJump(){if(!jumpHeld){jumpHeld=true;queuedJump=true;$('jump').classList.add('pressed')}}
-function releaseJump(){if(jumpHeld){jumpHeld=false;queuedRelease=true;$('jump').classList.remove('pressed')}}
-function pad(e){const b=$('move').getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/(b.width*.34);dir=Math.abs(x)<.12?0:Math.max(-1,Math.min(1,x));$('stick').style.transform='translateX('+dir*b.width*.25+'px)'}
-$('move').onpointerdown=e=>{if(moveId!==null)return;moveId=e.pointerId;$('move').setPointerCapture(e.pointerId);pad(e)};
+function clear(){keys.clear();dir=0;const m=moveId,j=jumpId;moveId=null;jumpId=null;jumpHeld=false;queuedJump=queuedRelease=queuedAct=false;if(m!==null&&$('move').hasPointerCapture(m))$('move').releasePointerCapture(m);if(j!==null&&$('jump').hasPointerCapture(j))$('jump').releasePointerCapture(j)}
+function pressJump(){if(!jumpHeld){jumpHeld=true;queuedJump=true}}
+function releaseJump(){if(jumpHeld){jumpHeld=false;queuedRelease=true}}
+function pad(e){const radius=Math.max(26,Math.min(46,canvas.clientHeight*.105)),x=(e.clientX-moveOrigin)/radius;dir=Math.abs(x)<.12?0:Math.max(-1,Math.min(1,x))}
+$('move').onpointerdown=e=>{if(mode!=='play'||moveId!==null||e.button!==0)return;moveId=e.pointerId;moveOrigin=e.clientX;dir=0;$('move').setPointerCapture(e.pointerId);e.preventDefault()};
 $('move').onpointermove=e=>{if(e.pointerId===moveId)pad(e)};
-function padEnd(e){if(e.pointerId===moveId){moveId=null;dir=0;$('stick').style.transform=''}}
+function padEnd(e){if(e.pointerId===moveId){moveId=null;dir=0}}
 $('move').onpointerup=$('move').onpointercancel=$('move').onlostpointercapture=padEnd;
-$('jump').onpointerdown=e=>{if(jumpId!==null)return;jumpId=e.pointerId;$('jump').setPointerCapture(e.pointerId);pressJump()};
-function jumpEnd(e){if(e.pointerId===jumpId){jumpId=null;releaseJump()}}
+$('jump').onpointerdown=e=>{if(mode!=='play'||jumpId!==null||e.button!==0)return;jumpId=e.pointerId;$('jump').setPointerCapture(e.pointerId);pressJump();e.preventDefault()};
+function jumpEnd(e){if(e.pointerId===jumpId){jumpId=null;if(!keys.has('Space')&&!keys.has('ArrowUp'))releaseJump()}}
 $('jump').onpointerup=$('jump').onpointercancel=$('jump').onlostpointercapture=jumpEnd;
 $('act').onpointerdown=()=>{queuedAct=true};$('act').onclick=e=>{if(e.detail===0)queuedAct=true};
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;if(['ArrowLeft','ArrowRight','ArrowUp','Space','KeyA','KeyD','KeyE'].includes(e.code)){e.preventDefault();keys.add(e.code);if(!e.repeat&&(e.code==='Space'||e.code==='ArrowUp'))pressJump();if(!e.repeat&&e.code==='KeyE')queuedAct=true}if(e.code==='Escape')togglePause()});
