@@ -808,17 +808,29 @@ export const LEVELS=[
       {
         "x": 620,
         "period": 4.2,
-        "offset": 0
+        "offset": 0,
+        "rootX": 555,
+        "anchorY": 130,
+        "floorY": 350,
+        "fruitCount": 3
       },
       {
         "x": 1530,
         "period": 4.8,
-        "offset": 1
+        "offset": 1,
+        "rootX": 1465,
+        "anchorY": 130,
+        "floorY": 350,
+        "fruitCount": 3
       },
       {
         "x": 2680,
         "period": 4.4,
-        "offset": 2
+        "offset": 2,
+        "rootX": 2615,
+        "anchorY": 130,
+        "floorY": 350,
+        "fruitCount": 3
       }
     ],
     "shells": [
@@ -1117,12 +1129,20 @@ export const LEVELS=[
       {
         "x": 1590,
         "period": 4.3,
-        "offset": 0
+        "offset": 0,
+        "rootX": 1525,
+        "anchorY": 130,
+        "floorY": 350,
+        "fruitCount": 3
       },
       {
         "x": 3090,
         "period": 4.5,
-        "offset": 1
+        "offset": 1,
+        "rootX": 3025,
+        "anchorY": 130,
+        "floorY": 350,
+        "fruitCount": 3
       }
     ],
     "thorns": [
@@ -1147,15 +1167,17 @@ export const LEVELS=[
   }
 ];
 export const TUNE={"speed":242,"accel":1950,"brake":2450,"airAccel":1400,"gravity":1480,"jump":545,"cut":0.48,"coyote":0.105,"buffer":0.12,"step":0.008333333333333333};
-function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],stunned:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0};}
+function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0};}
 function near(a,b,c){return Math.abs(a-b)<c}
 function ferryRect(l,time){if(!l.ferry)return null;const p=l.ferry;const x=p.left+(p.right-p.left)*(.5-.5*Math.cos(time*Math.PI*2/p.period));return [x,p.y,p.w,p.h]}
 function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(s.activated?.includes(k))out.push(l.switches[k].bridge);const ferry=ferryRect(l,s.time);if(ferry)out.push(ferry);return out}
 function shadowSurface(l,s){const feet=s.y+40;let best=null;for(const [x,y,w,h] of solidRects(l,s)){if(s.x<x||s.x>x+w||y<feet-1||y-feet>165)continue;if(!best||y<best.y)best={x,y,w,h,distance:Math.max(0,y-feet)}}return best}
 function phase(time,period,offset=0){return ((time+offset)%period+period)%period/period}
 function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.right-p.left)*(.5-.5*Math.cos(q*Math.PI*2));const y=p.kind==='kite'?p.y+55*Math.pow(Math.max(0,Math.sin(q*Math.PI*2)),4):p.y-15;return {x,y,face:q<.5?1:-1}}
+// A startled grazer folds into its shell, then burrows at the contact point.
+function retreatPose(s,k){const r=s.retreats?.[k];if(!r)return null;const elapsed=Math.max(0,s.time-r.time);return {x:r.x,y:r.y,face:r.face,progress:Math.min(1,elapsed/.65),visible:elapsed<.65}}
 function thornPhase(p,time){const q=phase(time,p.period,p.offset);return q<.42?'safe':q<.65?'warn':q<.91?'active':'safe'}
-function podPose(p,time){const q=phase(time,p.period,p.offset);if(q<.47)return {state:'idle',y:130};if(q<.70)return {state:'warn',y:130};if(q<.91)return {state:'fall',y:130+245*Math.pow((q-.70)/.21,2)};return {state:'spent',y:390}}
+function podPose(p,time){const q=phase(time,p.period,p.offset),anchor=p.anchorY??130,floor=p.floorY??350;const drop=Math.max(0,floor-15-anchor);if(q<.47)return {state:'idle',y:anchor,attached:true};if(q<.70)return {state:'warn',y:anchor,attached:true};if(q<.91)return {state:'fall',y:anchor+drop*Math.pow((q-.70)/.21,2),attached:false};return {state:'spent',y:floor-6,attached:false}}
 function actionTarget(l,s){if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&near(s.x,p.x,75)&&near(s.y+40,p.y,75))return {kind:'switch',index:k}}return null}
 function damage(s){if(s.grace>0)return false;if(s.shield){s.shield=false;s.grace=1.35;s.hitFlash=.4;return false}respawn(s);return true}
 function normaliseSave(o){const best=Array(LEVELS.length).fill(0);if(Array.isArray(o?.best))for(let k=0;k<best.length;k++)if(Number.isFinite(o.best[k]))best[k]=Math.max(0,Math.min(LEVELS[k].seeds.length,Math.floor(o.best[k])));let next=Number.isInteger(o?.next)?Math.max(0,Math.min(LEVELS.length-1,o.next)):0;const completed=Array(LEVELS.length).fill(false);for(let k=0;k<completed.length;k++)completed[k]=Boolean(o?.completed?.[k]||k<next);if([3,6].includes(o?.best?.length)&&next===o.best.length-1&&best[next]>0){completed[next]=true;next++}if(completed[next]&&next<LEVELS.length-1)next++;return {next,best,completed}}
@@ -1184,7 +1206,7 @@ function tick(s,i,dt=TUNE.step){
  s.hidden=Boolean(s.grounded&&Math.abs(s.vx)<28&&(l.brush||[]).some(([x,w])=>s.x>=x&&s.x<=x+w));
  for(let k=0;k<(l.shells||[]).length;k++){if(!s.shellsTaken.includes(k)&&near(s.x,l.shells[k],24)&&near(s.y+20,315,28)){s.shellsTaken.push(k);s.shield=true}}
  if(l.core&&!s.core&&near(s.x,l.core[0],30)&&near(s.y+20,l.core[1],34))s.core=true;
- for(let k=0;k<(l.predators||[]).length;k++){if(s.stunned.includes(k))continue;const p=l.predators[k],e=predatorPose(p,s.time),top=e.y-(p.kind==='kite'?15:13);if(p.kind==='bramble'&&s.vy>0&&old<=top+8&&s.y+h>=top&&near(s.x,e.x,25)){s.y=top-h;s.vy=-410;s.grounded=false;s.stunned.push(k);continue}if(!s.hidden&&near(s.x,e.x,25)&&near(s.y+20,e.y,24)&&damage(s))return}
+ for(let k=0;k<(l.predators||[]).length;k++){if(s.stunned.includes(k))continue;const p=l.predators[k],e=predatorPose(p,s.time),top=e.y-(p.kind==='kite'?15:13);if(p.kind==='bramble'&&s.vy>0&&old<=top+8&&s.y+h>=top&&near(s.x,e.x,25)){s.y=top-h;s.vy=-410;s.grounded=false;s.stunned.push(k);s.retreats[k]={x:e.x,y:e.y,face:e.face,time:s.time};continue}if(!s.hidden&&near(s.x,e.x,25)&&near(s.y+20,e.y,24)&&damage(s))return}
  for(const p of l.thorns||[]){if(thornPhase(p,s.time)==='active'&&s.x+10>p.x&&s.x-10<p.x+p.w&&s.y+h>323&&s.y<350&&damage(s))return}
  for(const p of l.pods||[]){const e=podPose(p,s.time);if(e.state==='fall'&&near(s.x,p.x,25)&&near(s.y+20,e.y,32)&&damage(s))return}
 
@@ -1193,4 +1215,4 @@ function tick(s,i,dt=TUNE.step){
  if(s.y>505){respawn(s);return}
  if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
 }
-export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage};
+export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose};

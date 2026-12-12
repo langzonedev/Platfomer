@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {LEVELS,podPose} from '../engine.mjs';
+import {BIOMES,terrainDecor,createWorldArt} from '../world.mjs';
+assert.equal(BIOMES.length,LEVELS.length);assert.equal(new Set(BIOMES.map(b=>b.land)).size,LEVELS.length);
+const kinds=new Set();for(const l of LEVELS){const a=terrainDecor(l);assert.deepEqual(a,terrainDecor(l));for(const o of a){assert(l.solids.some(([x,y,w,h])=>o.x>=x&&o.x<=x+w&&o.y===y&&h>=50));kinds.add(o.kind)}}assert(kinds.size>=7);
+const calls=[];const g=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):()=>calls.push(k),set:()=>true});const draw=()=>{};const art=createWorldArt(g,draw,draw,draw,draw);
+for(const l of LEVELS){art.background(l,900,300,1,false);for(const o of terrainDecor(l))art.plant(o,BIOMES[l.theme],1,false);for(const p of l.pods||[])art.host(p,BIOMES[l.theme],1,false,podPose(p,0))}
+assert(calls.includes('fill'));console.log('PASS distinct biomes, grounded deterministic scenery and art execution smoke');

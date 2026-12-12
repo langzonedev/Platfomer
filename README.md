@@ -1,5 +1,5 @@
-# Navi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.3.0 living world candidate, 13 December 2026.
+# Tavi: The Wandering World (Platfomer)
+Lang Systems Arcade • v0.3.1 world cohesion candidate, 13 December 2026.
 
 Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Ten levels: six introductory chapters and four longer wilderness chapters. Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
@@ -16,3 +16,5 @@ Gameplay has no floating text, tutorial prompts or event notifications. Discover
 Shadows project only onto actual terrain, bridges and moving platforms, with edge clipping and distance fade. Existing three-level saves migrate; an old completed final level with zero collected waylights cannot be distinguished from an unfinished one and may need replaying.
 
 See [world bible](docs/WORLD_BIBLE.md). No new permanent controls or gameplay text. Legacy storage key remains unchanged. Test new chapters in landscape; timing and difficulty need device feedback.
+
+World cohesion: fixed-position brambleback retreat; rooted canopy fruit with attached stem, descent and landing; distinct biome scenery and parallax. No level geometry or movement tuning changes. See the world bible for ecological rationale.

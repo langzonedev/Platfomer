@@ -1,4 +1,4 @@
-import {LEVELS,TUNE,makeState,tick,ferryRect,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage} from '../engine.mjs';
+import {LEVELS,TUNE,makeState,tick,ferryRect,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose} from '../engine.mjs';
 function assert(b,m){if(!b)throw Error(m)}
 function qa(){const out=[];const test=(name,f)=>{f();out.push(name)};const step=(s,n,i={})=>{for(let j=0;j<n;j++)tick(s,j===0?i:{dir:i.dir})};
 test("idle and floor",()=>{let s=makeState();step(s,60);assert(s.grounded&&s.y===310&&s.x===55,"floor")});
@@ -28,7 +28,7 @@ test("heartlight required for exit",()=>{const l=LEVELS[6],s=makeState(6);s.x=l.
 test("two local switches and bridge state",()=>{const l=LEVELS[8],s=makeState(8);assert(!actionTarget(l,s),"remote");for(let k=0;k<2;k++){s.x=l.switches[k].x;s.y=310;step(s,1,{act:true});assert(s.activated.includes(k),"switch "+k)}s.y=600;step(s,1);assert(s.activated.length===2,"persistent")});
 test("thorn and pod warning phases",()=>{const p={period:4,offset:0};assert(thornPhase(p,0)==="safe"&&thornPhase(p,2)==="warn"&&thornPhase(p,3)==="active","thorn");assert(podPose(p,2.4).state==="warn"&&podPose(p,3.3).state==="fall","pod")});
 test("shield absorbs one hit; next hit returns to checkpoint",()=>{let s=makeState(6);s.shield=true;assert(!damage(s)&&!s.shield&&s.falls===0,"shield");assert(!damage(s),"grace");s.grace=0;assert(damage(s)&&s.falls===1&&s.x===s.checkpoint,"respawn")});
-test("brush conceals stationary Navi",()=>{let s=makeState(6);s.x=480;step(s,4);assert(s.hidden,"hidden");step(s,25,{dir:1});assert(!s.hidden,"moving visible")});
+test("brush conceals stationary Tavi",()=>{let s=makeState(6);s.x=480;step(s,4);assert(s.hidden,"hidden");step(s,25,{dir:1});assert(!s.hidden,"moving visible")});
 test("brambleback can be stunned from above",()=>{let s=makeState(6);const p=LEVELS[6].predators[0];s.x=predatorPose(p,0).x;s.y=275;s.vy=300;step(s,6);assert(s.stunned.includes(0)&&s.vy<0,"stomp")});
 test("old six-level progress migrates",()=>{const o=normaliseSave({next:5,best:[1,1,1,1,1,1]});assert(o.next===6&&o.completed[5],"six migration")});
 function advancedRoute(k){const l=LEVELS[k],s=makeState(k);let lastX=s.x,stuck=0;for(let n=0;n<16000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s);
@@ -45,5 +45,7 @@ function advancedRoute(k){const l=LEVELS[k],s=makeState(k);let lastX=s.x,stuck=0
  assert(s.finished,"advanced route "+k+" x="+s.x+" falls="+s.falls+" core="+s.core);return s}
 test("all four new worlds can be completed",()=>{for(let k=6;k<LEVELS.length;k++){const s=advancedRoute(k);console.log("route "+(k+1)+" retries "+s.falls+" time "+s.time.toFixed(2))}});
 
+test("defeated grazer retreats at fixed impact location",()=>{let s=makeState(6);const p=LEVELS[6].predators[0];s.x=predatorPose(p,0).x;s.y=275;s.vy=300;step(s,6);const first=retreatPose(s,0);assert(first?.visible,"retreat");step(s,20);const mid=retreatPose(s,0);assert(mid.x===first.x&&mid.progress>first.progress,"fixed");step(s,100);assert(!retreatPose(s,0).visible&&s.stunned.includes(0),"gone")});
+test("fruit comes from rooted host and lands at terrain",()=>{for(const l of LEVELS)for(const p of l.pods||[]){assert(l.solids.some(([x,y,w,h])=>p.rootX>=x&&p.rootX<=x+w&&y===p.floorY&&h>=50),"root");assert(l.solids.some(([x,y,w,h])=>p.x>=x&&p.x<=x+w&&y===p.floorY&&h>=50),"landing");assert(podPose(p,-p.offset).attached,"attached");const e=podPose(p,p.period*.8-p.offset);assert(e.state==="fall"&&!e.attached&&e.y>p.anchorY&&e.y<p.floorY,"fall");assert(podPose(p,p.period*.95-p.offset).y===p.floorY-6,"landed")}});
 return out}
 for(const n of qa()) console.log('PASS '+n);

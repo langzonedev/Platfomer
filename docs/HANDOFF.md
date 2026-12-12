@@ -12,3 +12,6 @@ Added Ripple Coast (stepping stones), Copperpeak Crossing (moving raft) and The 
 
 ## v0.3.0 — living world
 Ten chapters; four longer wilderness chapters. Heartlight objective and visual waystone state, predators, hiding, defensive stomp, shells, thorn and pod timing, two-switch bridge sequence, mother tree finale. No new touch controls or floating text. Save key retained; old completion ambiguity remains for zero-waylight final chapters. See WORLD_BIBLE. Actual phone usability, art polish, difficulty and performance remain human gates. Same-session role review, no independent agent claim.
+
+## v0.3.1 — world cohesion
+Restored Tavi display name, preserved storage key. Corrected stationary retreat and removal, rooted fruit hosts, visible attachment/landing, shellfruit plant, biome-specific palettes, scenery types and parallax landmarks. No geometry or controls changed. Art smoke/engine regression added; real-device visual/performance review remains required. Repeating fruit cycle is an abstraction, not a full ecology simulation.
