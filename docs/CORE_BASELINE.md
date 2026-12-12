@@ -1,0 +1,3 @@
+# Core baseline
+Adopted 2026-12-13; owner Lang Systems. Inspected Core README blob f9732d7bc1bd7a0f802bb4127394c651a3adfd5a, AGENTS 9b041baf974b9b2de460eaeb4384949c15cc6754, UX 18235d4df4b54a25a91575dc51bc0e2aea1f2ad6, verification 912b6e026f9dddc6d165775721f30e1e8ddf300c. Source: https://github.com/langzonedev/LangSystems-Core-Development.
+Web-first static local-first. MetaVerseMobile README f6efd37f6187d7b193ae800ef8706aebbea976fe informs thumb movement and sparse UI; dedicated jump instead of tap/drag conflict. Full 3D, world host and Unity do not transfer. Test simultaneous touch and immediate feedback on real phone. Direct main authorised; production promotion not authorised. Review at first human feedback or stack change.

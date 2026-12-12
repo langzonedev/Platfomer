@@ -1,0 +1,2 @@
+# Architecture
+Canvas 2D with parallax depth, original procedural vector scenery and sprites; ES modules, fixed 120 Hz physics and independent rendering. Pointer capture and keyboard, blur/visibility reset. Data-driven levels, deterministic physics separated from renderer. No dependencies or remote data. Local storage guarded; service worker caches same-origin assets in HTTPS contexts. No analytics. Portrait prompt optional; landscape requested via manifest. Native port or 3D only if testing warrants.

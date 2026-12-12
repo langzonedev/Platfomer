@@ -1,0 +1,2 @@
+# Project agent instructions
+Follow LangSystems-Core-Development. Prioritise movement feel, original art, landscape touch ergonomics, short achievable levels, and evidence-based QA. Never substitute source-only review for real device performance. Human approval required for public arcade promotion. Main source commits explicitly authorised. Keep dependencies zero unless justified. Run node tests/engine.test.mjs and update handoff for material changes. No copied game assets, telemetry or secrets.
