@@ -2,3 +2,5 @@
 Automated: stable floor, acceleration/brake, variable jump, coyote time, jump buffer, local lever, spring, checkpoint/seed retention and all levels solvable. Runtime: real Android landscape, simultaneous direction+jump, tap vs hold, pointer cancellation, no stuck keys, 60 fps target, readable HUD, clear puzzle cues, instant retries, progress after refresh, offline after first successful cache, clean launch from deployment URL. Device and hosted URL gates pending. No public arcade release until accepted.
 
 Ghost control gate: no persistent movement/jump chrome; drag relative to first contact; independent simultaneous touch; release/cancel/blur reset; contextual action above touch zones; menu and pause remain accessible. Automated mocked events complement, not replace, Android testing.
+
+Immersion gate: no floating gameplay words or event messages; contextual interaction symbol remains available in range during play; menu help and progression panels remain available.

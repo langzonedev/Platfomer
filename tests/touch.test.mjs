@@ -20,3 +20,11 @@ m.onpointermove(ev(1,88));assert.equal(ctx.dir,-1);m.onpointercancel(ev(1));asse
 m.onpointerdown(ev(3,200));m.onpointermove(ev(3,240));j.onpointerdown(ev(4));vm.runInContext('clear()',ctx);assert.equal(ctx.dir,0);assert.equal(ctx.jumpHeld,false);assert.equal(ctx.moveId,null);assert.equal(ctx.jumpId,null);assert.equal(m.hasPointerCapture(3),false);assert.equal(j.hasPointerCapture(4),false);
 ctx.mode='menu';m.onpointerdown(ev(5));j.onpointerdown(ev(6));assert.equal(ctx.moveId,null);assert.equal(ctx.jumpId,null);
 console.log('PASS invisible zones, floating drag, simultaneous touch, cancellation, capture release and menu guard');
+
+// Immersion regression: no gameplay hint renderer or overlay; context action remains gated.
+assert.doesNotMatch(html,/id="hint"/);assert.doesNotMatch(css,/#hint/);assert.doesNotMatch(source,/\$\('hint'\)/);
+const hudSource=source.slice(source.indexOf('function updateHUD()'),source.indexOf('function frame('));
+const hudEls={chapter:{},seeds:{},act:{}};
+const hud=vm.createContext({$:id=>hudEls[id],LEVELS:[{title:'Test',lever:[100,350]}],s:{index:0,x:100,y:310,lever:false,collected:[]},mode:'play'});
+vm.runInContext(hudSource+';updateHUD()',hud);assert.equal(hudEls.act.hidden,false);hud.s.x=0;vm.runInContext('updateHUD()',hud);assert.equal(hudEls.act.hidden,true);hud.s.x=100;hud.mode='pause';vm.runInContext('updateHUD()',hud);assert.equal(hudEls.act.hidden,true);
+console.log('PASS no floating text; context action available only during play in range');

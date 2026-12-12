@@ -3,3 +3,6 @@ Date: 2026-12-13. Repository langzonedev/Platfomer, main candidate. Highest supp
 
 ## v0.1.1 — human feedback
 Operator liked first pass but requested removal of intrusive controls. Invisible left floating drag zone and right jump zone; context action only when needed. No physics/level changes. Updated cache version. Added mocked pointer regression in CI; actual phone feel and public delivery still require verification.
+
+## v0.1.2 — immersion feedback
+Removed the floating message element and its renderer (tutorial hints, checkpoint/retry messages and puzzle notices). Kept level/collectible HUD, menu guidance, visual feedback and contextual action symbol. No mechanics or level changes. Bumped service worker cache; added UI regression. Actual phone experience pending operator verification.

@@ -1,5 +1,5 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.1.1 ghost-controls candidate, 13 December 2026.
+Lang Systems Arcade • v0.1.2 immersion candidate, 13 December 2026.
 
 Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Three short levels, optional waylights, a watermill bridge and a spring-flower crossing. No accounts, dependencies, external assets or backend.
 
@@ -10,3 +10,5 @@ Drag anywhere on the left half from the initial touch (floating origin), or use 
 
 ## Verify
 `node tests/engine.test.mjs` — deterministic physics and scripted completion checks. See [handoff](docs/HANDOFF.md), [acceptance](docs/ACCEPTANCE_CRITERIA.md), [architecture](docs/ARCHITECTURE.md) and [product brief](docs/PRODUCT_BRIEF.md). Source candidate, not verified public release.
+
+Gameplay has no floating text, tutorial prompts or event notifications. Discover the level through visual cues; control guidance stays on the menu. Context action remains visible when available.
