@@ -392,19 +392,19 @@ export const LEVELS=[
         251
       ],
       [
-        1480,
-        218
+        1655,
+        306
       ]
     ],
     "checks": [
       690,
       1100,
-      1510
+      1660
     ],
     "signs": [],
     "core": [
-      1562,
-      310
+      1515,
+      231
     ],
     "switches": [],
     "difficulty": {
@@ -413,7 +413,8 @@ export const LEVELS=[
       "required": [
         "four coastal jumps",
         "narrow stepping stones",
-        "shore crossing"
+        "shore crossing",
+        "heartlight on the raised coastal shelf"
       ]
     }
   },
