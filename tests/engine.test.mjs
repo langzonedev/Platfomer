@@ -9,23 +9,24 @@ test("jump buffer",()=>{let s=makeState();s.y=298;s.vy=200;step(s,1,{jump:true})
 test("lever and bridge persist",()=>{let s=makeState(1);step(s,1,{act:true});assert(!s.lever,"remote");s.x=535;step(s,1,{act:true});assert(s.lever,"lever");s.y=600;step(s,1);assert(s.lever&&s.falls===1,"persist")});
 test("spring",()=>{let s=makeState(2);s.x=550;step(s,2);assert(s.vy<-700,"spring")});
 test("checkpoint and seed retention",()=>{let s=makeState();s.x=570;step(s,2);assert(s.checkpoint===570,"checkpoint");s.collected=[1];s.y=600;step(s,1);assert(s.x===570&&s.collected.length===1,"restore")});
-function traversal(k){let s=makeState(k),stage=0;for(let n=0;n<6000&&!s.finished;n++){let jump=false,act=false,dir=1;
-if(k===0&&s.grounded&&((s.x>370&&s.x<415)||(s.x>825&&s.x<875)))jump=true;
-if(k===1&&s.x>490&&s.x<565)act=true;
-if(k===2&&s.grounded&&s.x>875&&s.x<930)jump=true;
-if(k===3&&s.grounded&&((s.x>345&&s.x<390)||(s.x>525&&s.x<565)||(s.x>725&&s.x<770)||(s.x>905&&s.x<945)))jump=true;
-if(k===4){const p=ferryRect(LEVELS[k],s.time);if(stage===0&&s.x>=465){stage=1;dir=0}if(stage===1){dir=0;if(s.grounded&&Math.abs(s.vx)<1&&p[0]<450){jump=true;stage=2}}if(stage===2){dir=0;if(s.grounded&&Math.abs(s.y+40-p[1])<1)stage=3}if(stage===3){dir=0;if(s.x>748&&s.grounded){jump=true;dir=1;stage=4}}}
-if(k===5){if(s.grounded&&((s.x>370&&s.x<410)||(s.x>1550&&s.x<1600)))jump=true;if(s.x>680&&s.x<755)act=true}
-tick(s,{dir,jump,act});assert(!s.falls,"fall level "+k)}
+function traversal(k){const l=LEVELS[k],s=makeState(k);let stage=0;for(let n=0;n<8000&&!s.finished;n++){let jump=false,act=!!actionTarget(l,s),dir=1;
+const x=s.x,g=s.grounded;
+if(k===0&&g&&((x>370&&x<415)||(x>815&&x<855)))jump=true;
+if(k===1&&g&&x>1150&&x<1190)jump=true;
+if(k===2&&g&&((x>875&&x<930)||(x>1225&&x<1270)))jump=true;
+if(k===3&&g&&((x>345&&x<390)||(x>520&&x<560)||(x>725&&x<770)||(x>900&&x<940)||(x>1340&&x<1380)))jump=true;
+if(k===4){const p=ferryRect(l,s.time);if(stage===0&&x>=465){stage=1;dir=0}if(stage===1){dir=0;if(g&&Math.abs(s.vx)<1&&p[0]<450){jump=true;stage=2}}if(stage===2){dir=0;if(g&&Math.abs(s.y+40-p[1])<1)stage=3}if(stage===3){dir=0;if(x>748&&g){jump=true;dir=1;stage=4}}if(stage===4&&g&&x>1280&&x<1320)jump=true}
+if(k===5&&g&&((x>370&&x<410)||(x>1550&&x<1600)))jump=true;
+tick(s,{dir,jump,act});if(s.falls)throw Error("fall "+k+" x "+x+" y "+s.y+" stage "+stage+" t "+s.time)}
 assert(s.finished,"not finished "+k+" x "+s.x);return s}
-test("original six levels traversable",()=>{for(let k=0;k<6;k++)traversal(k)});
+test("first six revised levels traversable",()=>{for(let k=0;k<6;k++)traversal(k)});
 test("shadow respects terrain and bridge state",()=>{let s=makeState(1);s.x=740;s.y=220;assert(shadowSurface(LEVELS[1],s)===null,"void");s.lever=true;assert(shadowSurface(LEVELS[1],s)?.y===350,"bridge");s.x=440;s.y=175;assert(shadowSurface(LEVELS[1],s)?.y===248,"nearest raised platform");s.y=370;assert(shadowSurface(LEVELS[1],s)===null,"below ground");let b=makeState(4);b.x=480;b.y=210;assert(shadowSurface(LEVELS[4],b)?.y===300,"raft shadow")});
 test("raft carries stationary rider",()=>{let s=makeState(4);s.x=480;s.y=260;s.grounded=true;let off=s.x-ferryRect(LEVELS[4],s.time)[0];step(s,100);assert(s.grounded&&Math.abs(s.x-ferryRect(LEVELS[4],s.time)[0]-off)<.01,"ride")});
 test("save migration and bounds",()=>{let s=normaliseSave({next:2,best:[2,3,1]});assert(s.next===3&&s.best.length===LEVELS.length&&s.best[2]===1,"migration");assert(normaliseSave({next:2,best:[2,3,0]}).next===2,"unfinished old save");assert(normaliseSave({next:99,best:[99]}).next===LEVELS.length-1,"bound")});
 
 // Real mechanics tested with the same tick function used by the game.
 test("heartlight required for exit",()=>{const l=LEVELS[6],s=makeState(6);s.x=l.exit;s.y=310;step(s,3);assert(!s.finished,"locked");s.x=l.core[0];s.y=l.core[1]-20;step(s,1);assert(s.core,"collect");s.x=l.exit;s.y=310;s.vy=0;step(s,3);assert(s.finished,"unlocked")});
-test("two local switches and bridge state",()=>{const l=LEVELS[8],s=makeState(8);assert(!actionTarget(l,s),"remote");for(let k=0;k<2;k++){s.x=l.switches[k].x;s.y=310;step(s,1,{act:true});assert(s.activated.includes(k),"switch "+k)}s.y=600;step(s,1);assert(s.activated.length===2,"persistent")});
+test("two local switches and bridge state",()=>{const l=LEVELS[8],s=makeState(8);assert(!actionTarget(l,s),"remote");for(let k=0;k<2;k++){s.x=l.switches[k].x;s.y=l.switches[k].y-40;step(s,1,{act:true});assert(s.activated.includes(k),"switch "+k)}s.y=600;step(s,1);assert(s.activated.length===2,"persistent")});
 test("thorn and pod warning phases",()=>{const p={period:4,offset:0};assert(thornPhase(p,0)==="safe"&&thornPhase(p,2)==="warn"&&thornPhase(p,3)==="active","thorn");assert(podPose(p,2.4).state==="warn"&&podPose(p,3.3).state==="fall","pod")});
 test("shield absorbs one hit; next hit returns to checkpoint",()=>{let s=makeState(6);s.shield=true;assert(!damage(s)&&!s.shield&&s.falls===0,"shield");assert(!damage(s),"grace");s.grace=0;assert(damage(s)&&s.falls===1&&s.x===s.checkpoint,"respawn")});
 test("brush conceals stationary Tavi",()=>{let s=makeState(6);s.x=480;step(s,4);assert(s.hidden,"hidden");step(s,25,{dir:1});assert(!s.hidden,"moving visible")});
@@ -34,6 +35,7 @@ test("old six-level progress migrates",()=>{const o=normaliseSave({next:5,best:[
 function advancedRoute(k){const l=LEVELS[k],s=makeState(k);let lastX=s.x,stuck=0;for(let n=0;n<16000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s);
  const edge=l.solids.find(([x,y,w,h])=>y===350&&h>45&&s.x>=x&&s.x<x+w);
  if(edge&&s.grounded&&edge[0]+edge[2]-s.x<38&&edge[0]+edge[2]<l.width-5){const bridge=(l.switches||[]).some((p,j)=>p.bridge[0]===edge[0]+edge[2]&&s.activated.includes(j));if(!bridge)jump=true}
+ for(let j=0;j<(l.switches||[]).length;j++){const p=l.switches[j];if(!s.activated.includes(j)&&p.y<350&&s.grounded&&s.x>p.x-100&&s.x<p.x-35)jump=true;if(!s.activated.includes(j)&&s.x>p.x+12&&p.y<350){dir=-1;if(s.grounded)jump=true}}
  if(s.grounded&&!s.core&&l.core[1]<290&&s.x>l.core[0]-100&&s.x<l.core[0]-40)jump=true;
  if(!s.core&&s.x>l.core[0]+15){dir=-1;if(s.grounded)jump=true}
  for(const p of l.thorns||[]){if(s.grounded&&p.x-s.x>20&&p.x-s.x<85)jump=true}
@@ -47,5 +49,7 @@ test("all four new worlds can be completed",()=>{for(let k=6;k<LEVELS.length;k++
 
 test("defeated grazer retreats at fixed impact location",()=>{let s=makeState(6);const p=LEVELS[6].predators[0];s.x=predatorPose(p,0).x;s.y=275;s.vy=300;step(s,6);const first=retreatPose(s,0);assert(first?.visible,"retreat");step(s,20);const mid=retreatPose(s,0);assert(mid.x===first.x&&mid.progress>first.progress,"fixed");step(s,100);assert(!retreatPose(s,0).visible&&s.stunned.includes(0),"gone")});
 test("fruit comes from rooted host and lands at terrain",()=>{for(const l of LEVELS)for(const p of l.pods||[]){assert(l.solids.some(([x,y,w,h])=>p.rootX>=x&&p.rootX<=x+w&&y===p.floorY&&h>=50),"root");assert(l.solids.some(([x,y,w,h])=>p.x>=x&&p.x<=x+w&&y===p.floorY&&h>=50),"landing");assert(podPose(p,-p.offset).attached,"attached");const e=podPose(p,p.period*.8-p.offset);assert(e.state==="fall"&&!e.attached&&e.y>p.anchorY&&e.y<p.floorY,"fall");assert(podPose(p,p.period*.95-p.offset).y===p.floorY-6,"landed")}});
+test("raised dependent control needs sequence and elevation",()=>{const l=LEVELS[8],s=makeState(8),p=l.switches[1];s.x=p.x;s.y=p.y-40;assert(!actionTarget(l,s),"dependency");s.activated.push(0);s.y=310;assert(!actionTarget(l,s),"height");s.y=p.y-40;assert(actionTarget(l,s)?.index===1,"local");step(s,1,{act:true});assert(s.activated.includes(1),"activated")});
+test("progression metadata and checkpoints are grounded",()=>{for(let k=0;k<LEVELS.length;k++){const l=LEVELS[k];assert(l.difficulty.tier===k+1,"tier");for(const c of l.checks)assert(l.solids.some(([x,y,w,h])=>c>=x+10&&c<=x+w-10&&y===350&&h>=50),"checkpoint "+k+" "+c);for(const p of l.switches||[])assert(l.solids.some(([x,y,w])=>p.x>=x&&p.x<=x+w&&y===p.y),"switch surface "+k)}});
 return out}
 for(const n of qa()) console.log('PASS '+n);

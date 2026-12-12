@@ -10,3 +10,5 @@ Expansion gate: all six levels traversable, raft carries standing player, shadow
 Living-world gate: core required for exit, local switches and persistent bridge state, readable hazard warning phases, shield/grace and retry, hiding/stomp, all old and new levels traversable; ghost controls and shadow remain intact. Mobile validation of visual telegraph and encounter difficulty pending.
 
 Cohesion gate: defeated creatures cease patrol and retreat at impact; pod source anchored in terrain with clear attachment, release and landing; scenery deterministic, varied by biome, rooted and non-colliding; no gameplay text or movement changes. Actual visual cohesion remains human acceptance.
+
+Progression gate: all ten revised routes complete with normal simulation inputs; difficulty focus increases by chapter; raised dependent switches reject ground-only and out-of-order activation; every checkpoint sits on terrain; no short wobbling ocean surface strokes. Phone testing remains mandatory for subjective curve.

@@ -16,7 +16,7 @@ export const LEVELS=[
       [
         490,
         350,
-        380,
+        365,
         100
       ],
       [
@@ -88,7 +88,15 @@ export const LEVELS=[
       1342,
       310
     ],
-    "switches": []
+    "switches": [],
+    "difficulty": {
+      "tier": 1,
+      "focus": "Learn the jump",
+      "required": [
+        "two forgiving gaps",
+        "heartlight on the path"
+      ]
+    }
   },
   {
     "title": "The Sleeping Mill",
@@ -107,7 +115,13 @@ export const LEVELS=[
       [
         860,
         350,
-        690,
+        330,
+        100
+      ],
+      [
+        1280,
+        350,
+        270,
         100
       ],
       [
@@ -151,7 +165,7 @@ export const LEVELS=[
         250
       ],
       [
-        1280,
+        1340,
         306
       ]
     ],
@@ -183,7 +197,16 @@ export const LEVELS=[
       1392,
       310
     ],
-    "switches": []
+    "switches": [],
+    "difficulty": {
+      "tier": 2,
+      "focus": "Discover cause and effect",
+      "required": [
+        "mill lever",
+        "bridge",
+        "short return jump"
+      ]
+    }
   },
   {
     "title": "Cloudbell Grove",
@@ -208,7 +231,13 @@ export const LEVELS=[
       [
         1000,
         350,
-        650,
+        270,
+        100
+      ],
+      [
+        1360,
+        350,
+        290,
         100
       ],
       [
@@ -218,8 +247,8 @@ export const LEVELS=[
         18
       ],
       [
-        1330,
-        255,
+        1370,
+        270,
         115,
         18
       ]
@@ -246,13 +275,14 @@ export const LEVELS=[
         251
       ],
       [
-        1380,
-        221
+        1420,
+        236
       ]
     ],
     "checks": [
       440,
-      1090
+      1090,
+      1430
     ],
     "spring": [
       550,
@@ -272,7 +302,16 @@ export const LEVELS=[
       1482,
       310
     ],
-    "switches": []
+    "switches": [],
+    "difficulty": {
+      "tier": 3,
+      "focus": "Use natural momentum",
+      "required": [
+        "cloudbell launch",
+        "raised landing",
+        "second crossing"
+      ]
+    }
   },
   {
     "title": "Ripple Coast",
@@ -289,9 +328,9 @@ export const LEVELS=[
         100
       ],
       [
-        465,
+        475,
         315,
-        100,
+        85,
         24
       ],
       [
@@ -301,15 +340,21 @@ export const LEVELS=[
         100
       ],
       [
-        845,
+        855,
         310,
-        100,
+        85,
         24
       ],
       [
         1020,
         350,
-        710,
+        360,
+        100
+      ],
+      [
+        1470,
+        350,
+        260,
         100
       ],
       [
@@ -353,14 +398,24 @@ export const LEVELS=[
     ],
     "checks": [
       690,
-      1100
+      1100,
+      1510
     ],
     "signs": [],
     "core": [
       1562,
       310
     ],
-    "switches": []
+    "switches": [],
+    "difficulty": {
+      "tier": 4,
+      "focus": "Control landing precision",
+      "required": [
+        "four coastal jumps",
+        "narrow stepping stones",
+        "shore crossing"
+      ]
+    }
   },
   {
     "title": "Copperpeak Crossing",
@@ -379,7 +434,13 @@ export const LEVELS=[
       [
         820,
         350,
-        950,
+        500,
+        100
+      ],
+      [
+        1420,
+        350,
+        350,
         100
       ],
       [
@@ -411,9 +472,9 @@ export const LEVELS=[
       "left": 430,
       "right": 725,
       "y": 300,
-      "w": 130,
+      "w": 110,
       "h": 22,
-      "period": 5
+      "period": 4.8
     },
     "seeds": [
       [
@@ -444,22 +505,31 @@ export const LEVELS=[
     "checks": [
       400,
       870,
-      1430
+      1500
     ],
     "signs": [],
     "core": [
       1612,
       310
     ],
-    "switches": []
+    "switches": [],
+    "difficulty": {
+      "tier": 5,
+      "focus": "Time a moving crossing",
+      "required": [
+        "wait for cable raft",
+        "ride and disembark",
+        "jump on far bank"
+      ]
+    }
   },
   {
     "title": "The Lantern Reach",
     "desc": "Reconnect the lantern gate",
-    "width": 2050,
+    "width": 2550,
     "theme": 5,
     "start": 55,
-    "exit": 1940,
+    "exit": 2440,
     "solids": [
       [
         0,
@@ -488,7 +558,13 @@ export const LEVELS=[
       [
         1680,
         350,
-        370,
+        250,
+        100
+      ],
+      [
+        2140,
+        350,
+        410,
         100
       ],
       [
@@ -548,19 +624,48 @@ export const LEVELS=[
       [
         1830,
         244
+      ],
+      [
+        2220,
+        306
+      ],
+      [
+        2320,
+        306
       ]
     ],
     "checks": [
       540,
       1110,
-      1750
+      1750,
+      2220
     ],
     "signs": [],
     "core": [
-      1882,
+      2382,
       310
     ],
-    "switches": []
+    "switches": [
+      {
+        "x": 1840,
+        "y": 350,
+        "bridge": [
+          1930,
+          350,
+          210,
+          22
+        ]
+      }
+    ],
+    "difficulty": {
+      "tier": 6,
+      "focus": "Combine mechanisms",
+      "required": [
+        "mill lever",
+        "spring landing",
+        "second bridge switch"
+      ]
+    }
   },
   {
     "signs": [],
@@ -574,7 +679,7 @@ export const LEVELS=[
       [
         0,
         350,
-        950,
+        930,
         100
       ],
       [
@@ -687,11 +792,27 @@ export const LEVELS=[
         "w": 64,
         "period": 3.4,
         "offset": 0
+      },
+      {
+        "x": 2500,
+        "w": 62,
+        "period": 3.8,
+        "offset": 1
       }
     ],
     "shells": [
       1230
-    ]
+    ],
+    "difficulty": {
+      "tier": 7,
+      "focus": "Read living hazards",
+      "required": [
+        "ground grazers",
+        "concealment or jump",
+        "two thorn patches",
+        "elevated heartlight"
+      ]
+    }
   },
   {
     "signs": [],
@@ -711,7 +832,7 @@ export const LEVELS=[
       [
         1080,
         350,
-        1200,
+        1180,
         100
       ],
       [
@@ -800,6 +921,10 @@ export const LEVELS=[
         100
       ],
       [
+        2010,
+        85
+      ],
+      [
         2140,
         90
       ]
@@ -831,12 +956,31 @@ export const LEVELS=[
         "anchorY": 130,
         "floorY": 350,
         "fruitCount": 3
+      },
+      {
+        "x": 2860,
+        "period": 4.6,
+        "offset": 1.4,
+        "rootX": 2795,
+        "anchorY": 130,
+        "floorY": 350,
+        "fruitCount": 3
       }
     ],
     "shells": [
       1170,
       2500
-    ]
+    ],
+    "difficulty": {
+      "tier": 8,
+      "focus": "Observe and time",
+      "required": [
+        "four falling pod trees",
+        "aerial predator",
+        "wider crossing",
+        "elevated heartlight"
+      ]
+    }
   },
   {
     "signs": [],
@@ -882,6 +1026,12 @@ export const LEVELS=[
         280,
         145,
         18
+      ],
+      [
+        1980,
+        285,
+        125,
+        18
       ]
     ],
     "seeds": [
@@ -907,7 +1057,7 @@ export const LEVELS=[
       ],
       [
         2050,
-        306
+        251
       ],
       [
         2600,
@@ -942,13 +1092,16 @@ export const LEVELS=[
       },
       {
         "x": 2050,
-        "y": 350,
+        "y": 285,
         "bridge": [
           2220,
           350,
           220,
           22
-        ]
+        ],
+        "requires": 0,
+        "reachY": 28,
+        "reachX": 48
       }
     ],
     "predators": [
@@ -984,7 +1137,18 @@ export const LEVELS=[
     "shells": [
       1400,
       2550
-    ]
+    ],
+    "difficulty": {
+      "tier": 9,
+      "focus": "Work out the sequence",
+      "required": [
+        "first root switch",
+        "elevated second switch",
+        "dependent bridge",
+        "two thorn patches",
+        "elevated heartlight"
+      ]
+    }
   },
   {
     "signs": [],
@@ -1014,9 +1178,9 @@ export const LEVELS=[
         100
       ],
       [
-        3280,
+        3420,
         350,
-        780,
+        640,
         100
       ],
       [
@@ -1035,6 +1199,12 @@ export const LEVELS=[
         3590,
         280,
         150,
+        18
+      ],
+      [
+        3110,
+        285,
+        80,
         18
       ]
     ],
@@ -1078,7 +1248,7 @@ export const LEVELS=[
       1750,
       2290,
       2900,
-      3360,
+      3470,
       3780
     ],
     "core": [
@@ -1095,6 +1265,19 @@ export const LEVELS=[
           220,
           22
         ]
+      },
+      {
+        "x": 3150,
+        "y": 285,
+        "bridge": [
+          3200,
+          350,
+          220,
+          22
+        ],
+        "requires": 0,
+        "reachY": 28,
+        "reachX": 48
       }
     ],
     "predators": [
@@ -1162,8 +1345,19 @@ export const LEVELS=[
     "shells": [
       1200,
       2310,
-      3400
-    ]
+      3480
+    ],
+    "difficulty": {
+      "tier": 10,
+      "focus": "Bring everything together",
+      "required": [
+        "ground and aerial wildlife",
+        "falling fruit",
+        "two linked bridge controls",
+        "thorn timing",
+        "elevated final heartlight"
+      ]
+    }
   }
 ];
 export const TUNE={"speed":242,"accel":1950,"brake":2450,"airAccel":1400,"gravity":1480,"jump":545,"cut":0.48,"coyote":0.105,"buffer":0.12,"step":0.008333333333333333};
@@ -1178,7 +1372,7 @@ function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.
 function retreatPose(s,k){const r=s.retreats?.[k];if(!r)return null;const elapsed=Math.max(0,s.time-r.time);return {x:r.x,y:r.y,face:r.face,progress:Math.min(1,elapsed/.65),visible:elapsed<.65}}
 function thornPhase(p,time){const q=phase(time,p.period,p.offset);return q<.42?'safe':q<.65?'warn':q<.91?'active':'safe'}
 function podPose(p,time){const q=phase(time,p.period,p.offset),anchor=p.anchorY??130,floor=p.floorY??350;const drop=Math.max(0,floor-15-anchor);if(q<.47)return {state:'idle',y:anchor,attached:true};if(q<.70)return {state:'warn',y:anchor,attached:true};if(q<.91)return {state:'fall',y:anchor+drop*Math.pow((q-.70)/.21,2),attached:false};return {state:'spent',y:floor-6,attached:false}}
-function actionTarget(l,s){if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&near(s.x,p.x,75)&&near(s.y+40,p.y,75))return {kind:'switch',index:k}}return null}
+function actionTarget(l,s){if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&(p.requires===undefined||s.activated?.includes(p.requires))&&near(s.x,p.x,p.reachX??75)&&near(s.y+40,p.y,p.reachY??75))return {kind:'switch',index:k}}return null}
 function damage(s){if(s.grace>0)return false;if(s.shield){s.shield=false;s.grace=1.35;s.hitFlash=.4;return false}respawn(s);return true}
 function normaliseSave(o){const best=Array(LEVELS.length).fill(0);if(Array.isArray(o?.best))for(let k=0;k<best.length;k++)if(Number.isFinite(o.best[k]))best[k]=Math.max(0,Math.min(LEVELS[k].seeds.length,Math.floor(o.best[k])));let next=Number.isInteger(o?.next)?Math.max(0,Math.min(LEVELS.length-1,o.next)):0;const completed=Array(LEVELS.length).fill(false);for(let k=0;k<completed.length;k++)completed[k]=Boolean(o?.completed?.[k]||k<next);if([3,6].includes(o?.best?.length)&&next===o.best.length-1&&best[next]>0){completed[next]=true;next++}if(completed[next]&&next<LEVELS.length-1)next++;return {next,best,completed}}
 function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coyote:0,grounded:false,wasGrounded:false,notice:"Try again — you've got this.",noticeTime:1.4,shield:false,shellsTaken:[],grace:1,hidden:false,hitFlash:.35});s.falls++;}

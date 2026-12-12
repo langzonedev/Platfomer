@@ -6,3 +6,6 @@ const kinds=new Set();for(const l of LEVELS){const a=terrainDecor(l);assert.deep
 const calls=[];const g=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):()=>calls.push(k),set:()=>true});const draw=()=>{};const art=createWorldArt(g,draw,draw,draw,draw);
 for(const l of LEVELS){art.background(l,900,300,1,false);for(const o of terrainDecor(l))art.plant(o,BIOMES[l.theme],1,false);for(const p of l.pods||[])art.host(p,BIOMES[l.theme],1,false,podPose(p,0))}
 assert(calls.includes('fill'));console.log('PASS distinct biomes, grounded deterministic scenery and art execution smoke');
+
+// Coastal surface should not contain separate short animated horizontal strokes.
+const lines=[];const coastalArt=createWorldArt(g,draw,draw,draw,(...args)=>lines.push(args));coastalArt.background(LEVELS[3],900,100,1,false);assert(!lines.some(([x,y,x2,y2])=>y>=318&&y===y2&&x2-x<=45));console.log('PASS continuous coastal water');

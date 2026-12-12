@@ -15,3 +15,6 @@ Ten chapters; four longer wilderness chapters. Heartlight objective and visual w
 
 ## v0.3.1 — world cohesion
 Restored Tavi display name, preserved storage key. Corrected stationary retreat and removal, rooted fruit hosts, visible attachment/landing, shellfruit plant, biome-specific palettes, scenery types and parallax landmarks. No geometry or controls changed. Art smoke/engine regression added; real-device visual/performance review remains required. Repeating fruit cycle is an abstraction, not a full ecology simulation.
+
+## v0.4.0 — progression
+Rebalanced all ten stages, retained movement tuning, made coastal water continuous and removed wobbling strokes. Two late linked elevated switches require local activation and prior switch; checkpoints and geometry updated. Test on phone from level one; verify actual ease, hazard legibility, timings and stable ocean. Scripted traversal is not human difficulty evidence.
