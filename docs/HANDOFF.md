@@ -24,3 +24,5 @@ Added three post-restoration levels (11–13) and shared moving-platform physics
 
 ## v0.6.0 — regional campaign
 13 regions, 130 stages, stage 3 relic and stage 10 guardian trial, 13 preserved originals at stage 8. Original IDs stable. Legacy progress migrates into corresponding region access and original stage records; new stages require play. Stage map accessible from menu/pause/completion. Generated layouts use authored recipes and shared mechanics; independent visual design and human balancing remain follow-up. Functional power families and campaign progression tested; actual device fun/UX pending.
+
+Finale guardian trial: three rooted light relays are activated in order, during visible open windows, before the final waystone awakens. No added combat HUD. Region powers also work on original stage eight after the corresponding relic is recovered. Legacy replay routes return to the next accessible stage.

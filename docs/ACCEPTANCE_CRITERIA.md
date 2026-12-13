@@ -16,3 +16,5 @@ Progression gate: all ten revised routes complete with normal simulation inputs;
 Transport gate: all 13 routes complete, moving deck carries standing rider on X and Y, detached jump retains normal control, shadow follows actual deck, original ferry preserved, chapter-10 completion unlocks reopened routes, physical supports match visual mechanisms. Phone validation pending.
 
 Regional gate: 13×10, original routes retained, region lock until preceding trial (legacy migration exception), stage unlocks, relic persistence, local powers, 130 route checks, guardian finale and final mother tree; map replay and no extra gameplay HUD. Device acceptance required.
+
+Finale guardian trial: three rooted light relays are activated in order, during visible open windows, before the final waystone awakens. No added combat HUD. Region powers also work on original stage eight after the corresponding relic is recovered. Legacy replay routes return to the next accessible stage.

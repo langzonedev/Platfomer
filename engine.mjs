@@ -1722,7 +1722,7 @@ const ORIGINAL_LEVELS=[
 ];
 export const {levels:LEVELS,regions:REGIONS}=buildCampaign(ORIGINAL_LEVELS);
 export const TUNE={"speed":242,"accel":1950,"brake":2450,"airAccel":1400,"gravity":1480,"jump":545,"cut":0.48,"coyote":0.105,"buffer":0.12,"step":0.008333333333333333};
-function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0,relicFound:false,power:l.stage>=4&&l.stage!==8?l.power:null,airUsed:false};}
+function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0,relicFound:false,guardianLit:0,power:l.stage>=4&&l.stage!==8?l.power:null,airUsed:false};}
 function near(a,b,c){return Math.abs(a-b)<c}
 function ferryRect(l,time){if(!l.ferry)return null;const p=l.ferry;const x=p.left+(p.right-p.left)*(.5-.5*Math.cos(time*Math.PI*2/p.period));return [x,p.y,p.w,p.h]}
 function rideRect(p,time){const q=.5-.5*Math.cos((time+(p.offset||0))*Math.PI*2/p.period);if(p.kind==='lift')return [p.x,p.yLow+(p.yHigh-p.yLow)*q,p.w,p.h];if(p.kind==='swing'){const a=-p.angle+2*p.angle*q;return [p.anchorX+Math.sin(a)*p.length-p.w/2,p.anchorY+Math.cos(a)*p.length,p.w,p.h]}return [p.left+(p.right-p.left)*q,p.y,p.w,p.h]}
@@ -1735,10 +1735,11 @@ function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.
 function retreatPose(s,k){const r=s.retreats?.[k];if(!r)return null;const elapsed=Math.max(0,s.time-r.time);return {x:r.x,y:r.y,face:r.face,progress:Math.min(1,elapsed/.65),visible:elapsed<.65}}
 function thornPhase(p,time){const q=phase(time,p.period,p.offset);return q<.42?'safe':q<.65?'warn':q<.91?'active':'safe'}
 function podPose(p,time){const q=phase(time,p.period,p.offset),anchor=p.anchorY??130,floor=p.floorY??350;const drop=Math.max(0,floor-15-anchor);if(q<.47)return {state:'idle',y:anchor,attached:true};if(q<.70)return {state:'warn',y:anchor,attached:true};if(q<.91)return {state:'fall',y:anchor+drop*Math.pow((q-.70)/.21,2),attached:false};return {state:'spent',y:floor-6,attached:false}}
-function actionTarget(l,s){if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&(!p.resonant||s.power==='reach')&&(p.requires===undefined||s.activated?.includes(p.requires))&&near(s.x,p.x,p.reachX??75)&&near(s.y+40,p.y,p.reachY??75))return {kind:'switch',index:k}}return null}
+function guardianReady(l,s){if(!l.guardian||s.guardianLit>=l.guardian.nodes.length)return false;const q=phase(s.time,l.guardian.period,s.guardianLit*.55);return q<l.guardian.window}
+function actionTarget(l,s){if(l.guardian&&s.guardianLit<l.guardian.nodes.length&&near(s.x,l.guardian.nodes[s.guardianLit],44)&&near(s.y+40,350,30)&&guardianReady(l,s))return {kind:'guardian',index:s.guardianLit};if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&(!p.resonant||s.power==='reach')&&(p.requires===undefined||s.activated?.includes(p.requires))&&near(s.x,p.x,p.reachX??75)&&near(s.y+40,p.y,p.reachY??75))return {kind:'switch',index:k}}return null}
 function damage(s){if(s.grace>0)return false;if(s.shield){s.shield=false;s.grace=1.35;s.hitFlash=.4;return false}respawn(s);return true}
 function normaliseSave(o){const best=Array(LEVELS.length).fill(0);if(Array.isArray(o?.best))for(let k=0;k<best.length;k++)if(Number.isFinite(o.best[k]))best[k]=Math.max(0,Math.min(LEVELS[k].seeds.length,Math.floor(o.best[k])));let next=Number.isInteger(o?.next)?Math.max(0,Math.min(LEVELS.length-1,o.next)):0;const completed=Array(LEVELS.length).fill(false);for(let k=0;k<completed.length;k++)completed[k]=Boolean(o?.completed?.[k]||k<next);if([3,6].includes(o?.best?.length)&&next===o.best.length-1&&best[next]>0){completed[next]=true;next++}if(completed[next]&&next<LEVELS.length-1)next++;return {next,best,completed}}
-function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coyote:0,grounded:false,wasGrounded:false,notice:"Try again — you've got this.",noticeTime:1.4,shield:false,shellsTaken:[],grace:1,hidden:false,hitFlash:.35});s.falls++;}
+function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coyote:0,grounded:false,wasGrounded:false,notice:"Try again — you've got this.",noticeTime:1.4,shield:s.power==='ward',shellsTaken:[],grace:1,hidden:false,hitFlash:.35});s.falls++;}
 function tick(s,i,dt=TUNE.step){
  if(s.finished)return;
  const l=LEVELS[s.index],w=27,h=40;
@@ -1752,7 +1753,7 @@ function tick(s,i,dt=TUNE.step){
  if(s.buffer>0&&s.coyote>0){s.vy=-TUNE.jump;s.grounded=false;s.coyote=0;s.buffer=0;s.squash=0}
  else if(i.jump&&s.power==='bounce'&&!s.grounded&&!s.airUsed&&s.vy>0){s.vy=-395;s.airUsed=true;s.buffer=0}
  if(i.release&&s.vy<0)s.vy*=TUNE.cut;
- if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch')s.activated.push(a.index)}
+ if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch')s.activated.push(a.index);if(a?.kind==='guardian')s.guardianLit++}
  const solids=solidRects(l,s);let nx=s.x+s.vx*dt;
  for(const [x,y,sw,sh] of solids){if(sh<50||s.y+h<=y+2||s.y>=y+sh)continue;if(s.x+w/2<=x&&nx+w/2>x){nx=x-w/2;s.vx=0}if(s.x-w/2>=x+sw&&nx-w/2<x+sw){nx=x+sw+w/2;s.vx=0}}
  s.x=Math.max(w/2,Math.min(l.width-w/2,nx));
@@ -1772,6 +1773,6 @@ function tick(s,i,dt=TUNE.step){
  for(let k=0;k<l.seeds.length;k++){const [x,y]=l.seeds[k];if(!s.collected.includes(k)&&near(s.x,x,28)&&near(s.y+20,y,32))s.collected.push(k)}
  for(const x of l.checks){if(s.grounded&&near(s.x,x,28)&&x>s.checkpoint){s.checkpoint=x;if(s.power==="ward")s.shield=true;s.notice="Waystone lit";s.noticeTime=1.2}}
  if(s.y>505){respawn(s);return}
- if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(!l.relicPickup||s.relicFound)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
+ if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(!l.relicPickup||s.relicFound)&&(!l.guardian||s.guardianLit===l.guardian.nodes.length)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
 }
-export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects};
+export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects,guardianReady};
