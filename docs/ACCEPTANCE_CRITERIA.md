@@ -18,3 +18,5 @@ Transport gate: all 13 routes complete, moving deck carries standing rider on X 
 Regional gate: 13×10, original routes retained, region lock until preceding trial (legacy migration exception), stage unlocks, relic persistence, local powers, 130 route checks, guardian finale and final mother tree; map replay and no extra gameplay HUD. Device acceptance required.
 
 Finale guardian trial: three rooted light relays are activated in order, during visible open windows, before the final waystone awakens. No added combat HUD. Region powers also work on original stage eight after the corresponding relic is recovered. Legacy replay routes return to the next accessible stage.
+
+Tablet/guardian gate: active gameplay suppresses native multi-touch and WebKit gesture events without blocking single touch, menu/map pan remains available; relays accept a local early tap and resolve during open window, cancel if player leaves, activate once and in order; no exit before all relays. Validate on tablet in browser/PWA; mocked gesture events cannot prove browser behaviour.

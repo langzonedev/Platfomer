@@ -29,7 +29,7 @@ export function buildCampaign(original){
     l.beats.push(beat);if(j%2===0||stage===10)l.checks.push(x-95);
    }
    // A final sanctuary provides a breath after the challenge. The guardian is a trial, not a damage sponge.
-   ground(x,x+420);l.exit=x+310;l.width=x+420;l.core=[x+210,310];l.seeds.push([x+120,306]);if(stage===10)l.guardian={x:x+310,y:350,kind:power,nodes:[x+65,x+145,x+230],period:3.4-region*.055,window:power==='reach'?.48:power==='ward'?.44:.42};l.difficulty.required=seq;
+   ground(x,x+420);l.exit=x+310;l.width=x+420;l.core=[x+210,310];l.seeds.push([x+120,306]);if(stage===10)l.guardian={x:x+310,y:350,kind:power,nodes:[x+65,x+145,x+230],period:3.4-region*.055,window:power==='reach'?.86:power==='ward'?.82:.80};l.difficulty.required=seq;
    ids.push(levels.length);levels.push(l);
   }
   regions.push({id:region,name,goal,relic,power,finale,theme:legacy,stages:ids});

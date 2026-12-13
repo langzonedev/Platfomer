@@ -1,5 +1,5 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.6.0 regional campaign candidate, 13 December 2026.
+Lang Systems Arcade • v0.6.1 touch and guardian refinement candidate, 13 December 2026.
 
 Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. 130 stages across 13 regions, ten per region (117 new authored-recipe stages plus 13 preserved originals). Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
@@ -26,3 +26,5 @@ New: quarry hoist, suspended fruit carriers, water-channel trolley and a combine
 Campaign map: regions contain stages 1–10; stage 3 recovers a regional relic, stage 8 is the original route, stage 10 is a guardian trial. Four functional regional powers (glide, air hop, root resonance, living ward) are reused across differently named relics. Powers are active in their region's new stages after discovery, original stages retain their physics. Old saves retain original stage completions and best waylights, unlock corresponding regions; new stages are not falsely marked complete. The map allows replay of unlocked stages. The final mother-tree region is last.
 
 Finale guardian trial: three rooted light relays are activated in order, during visible open windows, before the final waystone awakens. No added combat HUD. Region powers also work on original stage eight after the corresponding relic is recovered. Legacy replay routes return to the next accessible stage.
+
+Gameplay uses a mode-scoped native gesture guard (including multi-touch and WebKit gesture events); menu/map can scroll normally. Guardian relays have larger reach and longer ready windows; a tap made early is queued until the current relay opens, as long as Tavi stays nearby. Saved progress and original controls are unchanged.

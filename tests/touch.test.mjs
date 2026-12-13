@@ -25,7 +25,16 @@ console.log('PASS invisible zones, floating drag, simultaneous touch, cancellati
 // Immersion regression: no gameplay hint renderer or overlay; context action remains gated.
 assert.doesNotMatch(html,/id="hint"/);assert.doesNotMatch(css,/#hint/);assert.doesNotMatch(source,/\$\('hint'\)/);
 const hudSource=source.slice(source.indexOf('function updateHUD()'),source.indexOf('function frame('));
-const hudEls={chapter:{},seeds:{},act:{}};
-const hud=vm.createContext({actionTarget,$:id=>hudEls[id],LEVELS:[{title:'Test',region:0,stage:1,lever:[100,350],seeds:[]}],s:{index:0,x:100,y:310,lever:false,collected:[]},mode:'play'});
+const hudEls={chapter:{},seeds:{},act:{classList:{toggle(){}},setAttribute(){}}};
+const hud=vm.createContext({actionTarget,guardianReady:()=>false,$:id=>hudEls[id],LEVELS:[{title:'Test',region:0,stage:1,lever:[100,350],seeds:[]}],s:{index:0,x:100,y:310,lever:false,collected:[]},mode:'play'});
 vm.runInContext(hudSource+';updateHUD()',hud);assert.equal(hudEls.act.hidden,false);hud.s.x=0;vm.runInContext('updateHUD()',hud);assert.equal(hudEls.act.hidden,true);hud.s.x=100;hud.mode='pause';vm.runInContext('updateHUD()',hud);assert.equal(hudEls.act.hidden,true);
 console.log('PASS no floating text; context action available only during play in range');
+
+const listeners=new Map();const target={addEventListener(name,fn,options){listeners.set(name,{fn,options})}};
+let playing=true;const guard=source.slice(source.indexOf('function installGameplayGestureGuard'),source.indexOf('installGameplayGestureGuard(document'));
+vm.runInNewContext(guard+';installGameplayGestureGuard(target,()=>isPlaying())',{target,isPlaying:()=>playing});
+function dispatch(name,props={}){let prevented=false;const {fn,options}=listeners.get(name);assert.equal(options.passive,false);assert.equal(options.capture,true);fn({cancelable:true,preventDefault(){prevented=true},...props});return prevented}
+assert.match(css,/#game\.playing[^{}]*\{touch-action:none/);assert.equal(dispatch('touchstart',{touches:[{},{}]}),true);assert.equal(dispatch('touchmove',{touches:[{},{}]}),true);assert.equal(dispatch('touchstart',{touches:[{}]}),false);assert.equal(dispatch('gesturestart'),true);assert.equal(dispatch('gesturechange'),true);assert.equal(dispatch('dblclick'),true);assert.equal(dispatch('wheel',{ctrlKey:true}),true);assert.equal(dispatch('wheel',{ctrlKey:false}),false);
+playing=false;assert.equal(dispatch('touchmove',{touches:[{},{}]}),false);assert.equal(dispatch('gesturestart'),false);assert.equal(dispatch('dblclick'),false);
+assert.match(source,/mode='play';syncPlayGestures\(\)/);assert.match(source,/hidden=true;syncPlayGestures\(\);clear\(\)/);
+console.log('PASS gameplay-only pinch and gesture guards; map/menu gestures preserved');

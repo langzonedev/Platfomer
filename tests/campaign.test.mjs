@@ -37,3 +37,7 @@ const gId=REGIONS[0].stages[9],gL=LEVELS[gId],gs=makeState(gId);gs.core=true;gs.
 const migrated=campaignSave({next:4,best:[1,2,3,4,0],completed:[true,true,true,true,false]},LEVELS,REGIONS);const oldId=REGIONS[3].stages[7];assert(completeStage(migrated,LEVELS,REGIONS,oldId,2)===REGIONS[3].stages[0],'legacy replay returns to available stage');
 console.log('PASS regional powers and guardian timing');
 console.log('PASS 117 new playable routes, campaign, relics, map locks and migration');
+
+for(const r of REGIONS){const l=LEVELS[r.stages[9]],s=makeState(r.stages[9]);s.core=true;s.x=l.guardian.nodes[0]-60;s.y=310;s.time=l.guardian.period*.91;assert(!guardianReady(l,s),'closed');assert(actionTarget(l,s)?.kind==='guardian','wider reach while closed');tick(s,{act:true});assert(s.guardianLit===0&&s.guardianQueued===0,'queued');for(let i=0;i<180&&s.guardianLit===0;i++)tick(s,{});assert(s.guardianLit===1&&s.guardianQueued===-1,'queued activation');for(let i=0;i<180;i++)tick(s,{});assert(s.guardianLit===1,'no repeated activation');
+const q=makeState(r.stages[9]);q.x=l.guardian.nodes[0];q.y=310;q.time=l.guardian.period*.91;tick(q,{act:true});q.x=l.guardian.nodes[0]-100;tick(q,{});assert(q.guardianQueued===-1&&q.guardianLit===0,'cancel on leave');q.x=l.guardian.nodes[2];q.y=310;assert(actionTarget(l,q)?.kind!=='guardian','no skipping relays')}
+console.log('PASS forgiving guardian reach, early tap buffering, cancellation and order in all 13 regions');
