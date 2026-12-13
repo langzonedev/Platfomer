@@ -1,5 +1,5 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.7.0 the returning light candidate, 13 December 2026.
+Lang Systems Arcade • v0.7.1 bridge contact candidate, 13 December 2026.
 
 Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. 130 stages across 13 regions, ten per region (117 new authored-recipe stages plus 13 preserved originals). Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
@@ -38,3 +38,6 @@ The Returning Light: fixed mountain ridges, regional weather and night lights, m
 The carrier whistle returns a carrier smoothly to its dock and holds briefly, rather than teleporting. The final mother-tree completion pauses for a short in-world restoration ceremony before the return-journey screen. Later shield pickups do not regenerate on retry.
 
 Return journeys begin near the restored waystone, so the player explores the newly accessible area without having to repeat the whole stage. Earlier bridges remain restored. Later enemy encounters have slightly quicker patrols, fewer replenishing shells and a brief loss of momentum when a shield absorbs contact. Three later guardian trials combine transport and ecological hazards.
+
+## v0.7.1 — bridge contact
+Replaces the earlier full-deployment collision gate. Visible horizontal bridge sections support the player as they extend, raised decks carry a standing rider, and hinged deck tops use their actual slope. Collision and shadows derive from the deployment pose; the unbuilt gap remains empty. All nine styles retain their visual identities. Original instant bridges, save records and base movement are unchanged. Automated tests verify actual no-wait crossings, partial contact and shadow gaps. Physical-device visual review remains pending.

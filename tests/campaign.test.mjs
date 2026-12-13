@@ -1,4 +1,4 @@
-import {LEVELS,REGIONS,makeState,tick,rideRect,actionTarget,solidRects,predatorPose,podPose,thornPhase,guardianReady,bridgeProgress,shadowSurface,rideTime,damage,respawn} from '../engine.mjs';
+import {LEVELS,REGIONS,makeState,tick,rideRect,actionTarget,solidRects,predatorPose,podPose,thornPhase,guardianReady,bridgeProgress,shadowSurface,rideTime,damage,respawn,bridgeGeometry,bridgeSurfaces,deckHeight} from '../engine.mjs';
 import {campaignSave,canPlay,completeStage,BRIDGE_STYLES,echoLevel,finishEcho} from '../campaign.mjs';
 function assert(ok,msg){if(!ok)throw Error(msg)}
 assert(LEVELS.length===130&&REGIONS.length===13,'campaign size');
@@ -61,3 +61,26 @@ console.log('PASS four new regional powers and smooth carrier recall');
 
 const early=LEVELS[REGIONS[0].stages[3]],late=LEVELS[REGIONS[12].stages[3]];assert(late.challenge>early.challenge&&late.difficulty.tier>early.difficulty.tier,'region progression');const enemy=makeState(REGIONS[12].stages[5]);enemy.shield=true;enemy.vx=200;enemy.shellsTaken=[0];damage(enemy);assert(!enemy.shield&&enemy.vx===50&&enemy.grace<.6,'late shield contact cost');respawn(enemy);assert(enemy.shellsTaken.includes(0),'late shell cannot be farmed');
 console.log('PASS later regions impose greater challenge without changing movement constants');
+
+const span=[340,350,220,22],styleSet=new Set(BRIDGE_STYLES);
+for(const style of styleSet){
+ const l={...LEVELS[REGIONS[0].stages[0]],start:55,exit:800,width:900,solids:[[0,350,340,100],[560,350,340,100]],switches:[{x:190,y:350,bridge:span,style,duration:.68}],rides:[],checks:[],seeds:[],predators:[],thorns:[],pods:[],shells:[],brush:[],core:null,guardian:null,relicPickup:null};
+ const s=makeState(REGIONS[0].stages[0],l);assert(!bridgeSurfaces(l,s).length,'closed '+style);s.activated=[0];s.bridgeStarted=[0];s.time=.34;
+ const pose=bridgeGeometry(span,style,.5),surfaces=bridgeSurfaces(l,s);assert(surfaces.length===pose.parts.length&&surfaces.length>0,'physical partial '+style);
+ for(const p of surfaces){const x=p.rect[0]+p.rect[2]/2,y=deckHeight(p,x);s.x=x;s.y=y-45;const receiver=shadowSurface(l,s);assert(receiver&&Math.abs(receiver.y-y)<1e-7,'partial shadow '+style)}
+ s.time=.68;assert(solidRects(l,s).includes(span),'full bridge '+style);
+}
+for(const style of ['slide','rope','vine','root']){
+ const l={...LEVELS[REGIONS[0].stages[0]],start:55,exit:800,width:900,solids:[[0,350,340,100],[560,350,340,100]],switches:[{x:190,y:350,bridge:span,style,duration:.68}],rides:[],checks:[],seeds:[],predators:[],thorns:[],pods:[],shells:[],brush:[],core:null,guardian:null,relicPickup:null};
+ const s=makeState(REGIONS[0].stages[0],l);s.x=315;s.y=310;s.vx=242;s.grounded=true;s.activated=[0];s.bridgeStarted=[0];s.time=.20;let stood=false;
+ for(let i=0;i<160;i++){tick(s,{dir:1});if(s.x>350&&s.x<550&&bridgeProgress(l,s,0)<1){assert(s.grounded&&s.y===310,'walk on deploying '+style);stood=true}}
+ assert(stood&&s.falls===0&&s.x>560,'cross without waiting '+style);
+ const gap=makeState(REGIONS[0].stages[0],l);gap.activated=[0];gap.bridgeStarted=[0];gap.time=.2;gap.x=520;gap.y=310;assert(shadowSurface(l,gap)===null,'undeployed gap '+style);tick(gap,{});assert(!gap.grounded,'no invisible floor '+style);
+}
+for(const style of ['lift','pontoon','draw','fold']){
+ const l={...LEVELS[REGIONS[0].stages[0]],start:55,exit:800,width:900,solids:[[0,350,340,100],[560,350,340,100]],switches:[{x:190,y:350,bridge:span,style,duration:.68}],rides:[],checks:[],seeds:[],predators:[],thorns:[],pods:[],shells:[],brush:[],core:null,guardian:null,relicPickup:null};
+ const s=makeState(REGIONS[0].stages[0],l);s.activated=[0];s.bridgeStarted=[0];s.time=.4;const d=bridgeSurfaces(l,s)[0];s.x=d.rect[0]+d.rect[2]*.4;s.y=deckHeight(d,s.x)-40;s.grounded=true;
+ for(let i=0;i<45;i++){tick(s,{});assert(s.grounded,'ride deploying '+style);const surfaces=bridgeSurfaces(l,s);assert(surfaces.some(p=>s.x>=p.rect[0]&&s.x<=p.rect[0]+p.rect[2]&&Math.abs(s.y+40-deckHeight(p,s.x))<1e-6),'contact '+style)}
+ assert(s.y===310,'settle '+style);
+}
+console.log('PASS all nine progressive bridge poses; walking, shadows, real gaps and moving deck support');

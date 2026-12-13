@@ -1729,8 +1729,36 @@ function rideRect(p,time){const q=.5-.5*Math.cos((time+(p.offset||0))*Math.PI*2/
 function rideTime(s,k){const c=s.rideCalls?.[k];if(!c)return s.time;const elapsed=Math.max(0,s.time-c.start),travel=(c.dock-c.start)/2;return elapsed<travel?c.start+elapsed*2:elapsed<travel+1?c.dock:c.dock+elapsed-travel-1}
 function movingRects(l,time,s=null){const a=(l.rides||[]).map((p,k)=>rideRect(p,s?rideTime(s,k):time));const ferry=ferryRect(l,time);if(ferry)a.push(ferry);return a}
 function bridgeProgress(l,s,k){if(k<0)return s.lever?1:0;const p=l.switches?.[k];if(!p||!s.activated?.includes(k))return 0;const start=s.bridgeStarted?.[k];if(!p.duration||!Number.isFinite(start))return 1;return Math.max(0,Math.min(1,(s.time-start)/p.duration))}
-function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(bridgeProgress(l,s,k)>=1)out.push(l.switches[k].bridge);out.push(...movingRects(l,s.time,s));return out}
-function shadowSurface(l,s){const feet=s.y+40;let best=null;for(const [x,y,w,h] of solidRects(l,s)){if(s.x<x||s.x>x+w||y<feet-1||y-feet>165)continue;if(!best||y<best.y)best={x,y,w,h,distance:Math.max(0,y-feet)}}return best}
+// The renderer and physics use the same deployment pose. dy is the vertical
+// difference along a hinged deck's upper edge; horizontal surfaces have dy=0.
+function bridgeGeometry(rect,kind,q){
+ const [x,y,w,h]=rect,e=q*q*(3-2*q),end=x+w;
+ let parts=[],caps=[],angle=0;
+ const part=(a,b,c,d=0,slot=0)=>{if(c>.1)parts.push({rect:[a,b,c,h],dy:d,slot})};
+ if(kind==='draw'){angle=-(1-e)*Math.PI*.49;part(x,y,Math.cos(angle)*w,Math.sin(angle)*w)}
+ else if(kind==='fold'){angle=-(1-e)*Math.PI*.48;const dx=Math.cos(angle)*w/2,dy=Math.sin(angle)*w/2;part(x,y,dx,dy,0);part(end-dx,y+dy,dx,-dy,1)}
+ else if(kind==='lift')part(x,y-(1-e)*110,w);
+ else if(kind==='pontoon')part(x,y+(1-e)*65,w);
+ else if(kind==='caps'){const step=w/6;for(let j=0;j<6;j++){const cx=x+(j+.5)*step,v=Math.max(0,Math.min(1,e*1.45-j*.09));if(v<=0)continue;const yy=y+(1-v)*43,half=step*.56*v,top=q>=1?y:yy+2-5*v;caps.push({cx,yy,v,half,top});part(Math.max(x,cx-half),top,Math.min(end,cx+half)-Math.max(x,cx-half),0,j)}}
+ else part(x,y,w*e);
+ if(q>=1)parts=[{rect,dy:0,slot:0}];
+ return {e,angle,parts,caps};
+}
+function bridgeSurfaces(l,s){
+ const out=[];
+ if(l.bridge&&s.lever)out.push({rect:l.bridge,dy:0,key:'lever'});
+ for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k],q=bridgeProgress(l,s,k);if(q<=0)continue;const pose=bridgeGeometry(p.bridge,p.style||l.bridgeStyle||'draw',q);for(const part of pose.parts)out.push({...part,key:k+':'+part.slot})}
+ return out;
+}
+function deckHeight(deck,x){const [a,y,w]=deck.rect;return y+deck.dy*Math.max(0,Math.min(1,(x-a)/w))}
+function deckOverlap(deck,x,half=13.5){const [a,,w]=deck.rect;return x+half>a+2&&x-half<a+w-2}
+function solidRects(l,s,includeBridges=true){const out=[...l.solids];if(includeBridges)for(const p of bridgeSurfaces(l,s))if(!p.dy)out.push(p.rect);out.push(...movingRects(l,s.time,s));return out}
+function shadowSurface(l,s){
+ const feet=s.y+40;let best=null;const consider=(x,y,w,h,dy=0)=>{if(s.x<x||s.x>x+w)return;const yy=y+dy*(s.x-x)/w;if(yy<feet-1||yy-feet>165)return;if(!best||yy<best.y)best={x,y:yy,w,h,distance:Math.max(0,yy-feet),...(dy?{slope:[x,y,w,h,dy]}:{})}};
+ for(const rect of solidRects(l,s,false))consider(...rect);
+ for(const p of bridgeSurfaces(l,s))consider(...p.rect,p.dy);
+ return best;
+}
 function phase(time,period,offset=0){return ((time+offset)%period+period)%period/period}
 function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.right-p.left)*(.5-.5*Math.cos(q*Math.PI*2));const y=p.kind==='kite'?p.y+55*Math.pow(Math.max(0,Math.sin(q*Math.PI*2)),4):p.y-15;return {x,y,face:q<.5?1:-1}}
 // A startled grazer folds into its shell, then burrows at the contact point.
@@ -1746,8 +1774,8 @@ function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coy
 function tick(s,i,dt=TUNE.step){
  if(s.finished)return;
  const l=s.variant||LEVELS[s.index],w=27,h=40;
- const oldRides=movingRects(l,s.time,s);s.time+=dt;const newRides=movingRects(l,s.time,s);
- if(s.grounded){const k=oldRides.findIndex(r=>Math.abs(s.y+h-r[1])<=1&&s.x+w/2>r[0]+2&&s.x-w/2<r[0]+r[2]-2);if(k>=0){s.x+=newRides[k][0]-oldRides[k][0];s.y+=newRides[k][1]-oldRides[k][1]}}s.grace=Math.max(0,s.grace-dt);s.hitFlash=Math.max(0,s.hitFlash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.squash=Math.max(0,s.squash-dt*4);
+ const oldRides=movingRects(l,s.time,s),oldDecks=bridgeSurfaces(l,s);s.time+=dt;const newRides=movingRects(l,s.time,s),newDecks=bridgeSurfaces(l,s);
+ if(s.grounded){const k=oldRides.findIndex(r=>Math.abs(s.y+h-r[1])<=1&&s.x+w/2>r[0]+2&&s.x-w/2<r[0]+r[2]-2);if(k>=0){s.x+=newRides[k][0]-oldRides[k][0];s.y+=newRides[k][1]-oldRides[k][1]}else{const deck=oldDecks.find(p=>deckOverlap(p,s.x)&&Math.abs(s.y+h-deckHeight(p,s.x))<=1);if(deck){const next=newDecks.find(p=>p.key===deck.key&&deckOverlap(p,s.x))||newDecks.find(p=>p.key.split(':')[0]===deck.key.split(':')[0]&&deckOverlap(p,s.x));if(next)s.y+=deckHeight(next,s.x)-deckHeight(deck,s.x)}}}s.grace=Math.max(0,s.grace-dt);s.hitFlash=Math.max(0,s.hitFlash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.squash=Math.max(0,s.squash-dt*4);
  const d=Math.max(-1,Math.min(1,i.dir||0));if(Math.abs(d)>.05)s.face=d>0?1:-1;
  const slippery=s.grounded&&s.power!=='grip'&&(l.slick||[]).some(([x,w])=>s.x>=x&&s.x<=x+w);const target=d*TUNE.speed,a=(s.grounded?(Math.abs(d)>.05?TUNE.accel:TUNE.brake):TUNE.airAccel)*(slippery?.60:1);
  s.vx+=Math.max(-a*dt,Math.min(a*dt,target-s.vx));
@@ -1758,11 +1786,11 @@ function tick(s,i,dt=TUNE.step){
  if(i.release&&s.vy<0)s.vy*=TUNE.cut;
  if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch'){s.activated.push(a.index);s.bridgeStarted[a.index]=s.time}if(a?.kind==='guardian')s.guardianQueued=a.index;if(a?.kind==='call'){const p=l.rides[a.index],offset=p.offset||0;const dock=Math.ceil((s.time+offset)/p.period)*p.period-offset;s.rideCalls[a.index]={start:s.time,dock}}}
  if(s.guardianQueued>=0){if(!guardianInRange(l,s)||s.guardianQueued!==s.guardianLit)s.guardianQueued=-1;else if(guardianReady(l,s)){s.guardianLit++;s.guardianQueued=-1}}
- const solids=solidRects(l,s);let nx=s.x+s.vx*dt;
+ const solids=solidRects(l,s,false),decks=bridgeSurfaces(l,s),previousX=s.x,walking=s.grounded;let nx=s.x+s.vx*dt;
  for(const [x,y,sw,sh] of solids){if(sh<50||s.y+h<=y+2||s.y>=y+sh)continue;if(s.x+w/2<=x&&nx+w/2>x){nx=x-w/2;s.vx=0}if(s.x-w/2>=x+sw&&nx-w/2<x+sw){nx=x+sw+w/2;s.vx=0}}
  s.x=Math.max(w/2,Math.min(l.width-w/2,nx));
  const old=s.y+h;const inWind=s.power==='lift'&&i.held&&(l.updrafts||[]).some(([x,w])=>s.x>=x&&s.x<=x+w)&&s.y>70;s.vy=Math.min(s.power==='glide'&&i.held&&s.vy>0?155:900,s.vy+TUNE.gravity*dt);if(inWind)s.vy=Math.max(-210,s.vy-dt*1950);let ny=s.y+s.vy*dt;s.grounded=false;
- if(s.vy>=0){let floor=Infinity;for(const [x,y,sw] of solids){if(s.x+w/2>x+2&&s.x-w/2<x+sw-2&&old<=y+1&&ny+h>=y)floor=Math.min(floor,y)}if(floor<Infinity){ny=floor-h;s.grounded=true;if(!s.wasGrounded&&s.vy>120)s.squash=.8;s.vy=0}}
+ if(s.vy>=0){let floor=Infinity;for(const [x,y,sw] of solids){if(s.x+w/2>x+2&&s.x-w/2<x+sw-2&&old<=y+1&&ny+h>=y)floor=Math.min(floor,y)}for(const p of decks){if(!deckOverlap(p,s.x))continue;const y=deckHeight(p,s.x),prev=deckHeight(p,previousX),prior=oldDecks.find(q=>q.key===p.key),before=prior?deckHeight(prior,previousX):prev;const follows=walking&&Math.abs(old-prev)<=1.5&&Math.abs(y-prev)<=8;const lands=(old<=y+1&&ny+h>=y)||(prior&&!walking&&old<=before+1&&ny+h>=y);if(follows||lands)floor=Math.min(floor,y)}if(floor<Infinity){ny=floor-h;s.grounded=true;if(!s.wasGrounded&&s.vy>120)s.squash=.8;s.vy=0}}
  s.y=ny;
  if(s.grounded&&[...(l.springs||[]),...(l.spring?[l.spring]:[])].some(p=>near(s.x,p[0],28)&&near(s.y+h,p[1],5))){s.vy=-805;s.grounded=false;s.coyote=0;s.notice="Boing!";s.noticeTime=.75}
  s.wasGrounded=s.grounded;
@@ -1779,4 +1807,4 @@ function tick(s,i,dt=TUNE.step){
  if(s.y>505){respawn(s);return}
  if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(!l.relicPickup||s.relicFound)&&(!l.guardian||s.guardianLit===l.guardian.nodes.length)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
 }
-export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects,guardianReady,guardianInRange,bridgeProgress,rideTime};
+export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects,guardianReady,guardianInRange,bridgeProgress,rideTime,bridgeGeometry,bridgeSurfaces,deckHeight};

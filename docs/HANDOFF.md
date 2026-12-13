@@ -40,3 +40,6 @@ Original cover artwork and self-contained card, return-to-arcade menu link, scop
 Stable mountain ridge vertices, region weather/light, revised power assignments and subtle region difficulty, mixed ride recipes, shorter shield grace, post-campaign echo paths and completion record. Original stage IDs and save key retained. Automated traversal and effect tests required; device art/game feel remain unverified.
 
 Return journeys begin near the restored waystone, so the player explores the newly accessible area without having to repeat the whole stage. Earlier bridges remain restored. Later enemy encounters have slightly quicker patrols, fewer replenishing shells and a brief loss of momentum when a shield absorbs contact. Three later guardian trials combine transport and ecological hazards.
+
+## v0.7.1 — bridge contact
+Replaces the earlier full-deployment collision gate. Visible horizontal bridge sections support the player as they extend, raised decks carry a standing rider, and hinged deck tops use their actual slope. Collision and shadows derive from the deployment pose; the unbuilt gap remains empty. All nine styles retain their visual identities. Original instant bridges, save records and base movement are unchanged. Automated tests verify actual no-wait crossings, partial contact and shadow gaps. Physical-device visual review remains pending.

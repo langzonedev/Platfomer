@@ -24,3 +24,6 @@ Tablet/guardian gate: active gameplay suppresses native multi-touch and WebKit g
 Crossing gate: each region has an activatable bridge in early stages and recurring later; distinct bridge types, visible deployment, no collision/shadow until new deck fully deployed, one-time activation survives retry, no permanent HUD, preserved original route IDs and saves. Real-device visual review pending.
 
 Polish gate: stable world-space peaks under camera translation; no base movement constants changed; all 130 normal routes traversable; regional powers functional; echo routes locked until all region finales, save migration preserves completion, thirteen return routes traversable, persistent returning lights and final reward. Weather and light remain readable with reduced motion. Real-device review pending.
+
+## v0.7.1 — bridge contact
+Replaces the earlier full-deployment collision gate. Visible horizontal bridge sections support the player as they extend, raised decks carry a standing rider, and hinged deck tops use their actual slope. Collision and shadows derive from the deployment pose; the unbuilt gap remains empty. All nine styles retain their visual identities. Original instant bridges, save records and base movement are unchanged. Automated tests verify actual no-wait crossings, partial contact and shadow gaps. Physical-device visual review remains pending.
