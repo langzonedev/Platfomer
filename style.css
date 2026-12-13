@@ -6,3 +6,4 @@
 #act.guardian-action{width:clamp(64px,12vh,84px);height:clamp(64px,12vh,84px);font-size:32px;border:2px solid #ffe2a7;background:#765c3cde;box-shadow:0 0 0 5px #f5d38a28,0 4px 12px #18343b44}#act.guardian-action.ready{background:#c6984a;color:#173b43}#act.guardian-action.queued{background:#8baf86;color:#173b43}
 
 #act.bridge-action{width:clamp(64px,12vh,84px);height:clamp(64px,12vh,84px);font-size:32px;border:2px solid #ffe2a7;background:#99733fdc;box-shadow:0 0 0 4px #f5d38a24,0 4px 12px #18343b44}
+.arcade-return{display:inline-block;margin-top:10px;color:#d7e4d4;font-size:12px;text-decoration:underline;text-underline-offset:3px}.arcade-return:focus-visible{outline:2px solid #fff1bc;outline-offset:4px}

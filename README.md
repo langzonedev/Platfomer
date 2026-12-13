@@ -1,5 +1,5 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.6.2 living crossings candidate, 13 December 2026.
+Lang Systems Arcade • v0.6.3 arcade card and integration candidate, 13 December 2026.
 
 Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. 130 stages across 13 regions, ten per region (117 new authored-recipe stages plus 13 preserved originals). Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
@@ -30,3 +30,5 @@ Finale guardian trial: three rooted light relays are activated in order, during 
 Gameplay uses a mode-scoped native gesture guard (including multi-touch and WebKit gesture events); menu/map can scroll normally. Guardian relays have larger reach and longer ready windows; a tap made early is queued until the current relay opens, as long as Tavi stays nearby. Saved progress and original controls are unchanged.
 
 Activatable crossings occur throughout all thirteen regions, with nine bridge forms: drawbridge, lift, mushroom caps, floating pontoons, sliding rail deck, folding bridge, living vine, suspended rope and root bridge. New campaign bridges animate into place and only become walkable once deployed. Existing original routes keep their geometry, but their existing bridges receive regional visuals. Context controls stay local and forgiving.
+
+Arcade catalogue card artwork and preview: [arcade-card.html](arcade-card.html), [integration notes](docs/ARCADE_CARD.md). Return to Arcade link added to menu. Existing gameplay gesture guard retained; service worker restricted to this game's path.

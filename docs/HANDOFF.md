@@ -32,3 +32,6 @@ Tablet pinch-zoom mitigation: active play root touch-action:none and non-passive
 
 ## v0.6.2 — living crossings
 Bridge encounters distributed throughout all regions, nine biome styles, animated new decks, large contextual action. All 130 routes and bridge collision/activation checks run; phone/tablet visual enjoyment remains human validation. Original level geometry retained; original bridge visuals upgraded.
+
+## v0.6.3 — arcade card and integration
+Original cover artwork and self-contained card, return-to-arcade menu link, scope service worker to game path. Existing catalogue independently hosted; catalogue editing access unavailable, so card integration remains pending. Gameplay input unchanged.
