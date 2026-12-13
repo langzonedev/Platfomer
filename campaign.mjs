@@ -26,7 +26,7 @@ export function buildCampaign(original){
    if(stage===9&&region===11)seq.splice(2,0,'W');
    if(stage===10&&region===8)seq.splice(2,0,'T');
    if(stage===10&&region===10)seq.splice(2,0,'P');
-   if(stage===10&&region===11)seq.splice(2,0,'K');
+   if(stage===10&&region===11)seq.splice(2,0,'P');
    // Restore a crossing early in every biome, and recur at a steady cadence.
    // Keep original movement encounters; add the bridge beat rather than replacing them.
    if([1,2,4,5,7,9,10].includes(stage)&&!seq.some(k=>k==='M'||k==='E'))seq.push('M');
