@@ -36,3 +36,5 @@ Arcade catalogue card artwork and preview: [arcade-card.html](arcade-card.html),
 The Returning Light: fixed mountain ridges, regional weather and night lights, modest regional difficulty scaling, eight power families, mixed transport encounters and limited shield grace. Completing all region finales opens one optional echo route per region; return via the map, activate newly opened crossings and recover 13 returning lights for the Keeper of the Reach conclusion. Existing stage IDs and records retained.
 
 The carrier whistle returns a carrier smoothly to its dock and holds briefly, rather than teleporting. The final mother-tree completion pauses for a short in-world restoration ceremony before the return-journey screen. Later shield pickups do not regenerate on retry.
+
+Return journeys begin near the restored waystone, so the player explores the newly accessible area without having to repeat the whole stage. Earlier bridges remain restored. Later enemy encounters have slightly quicker patrols, fewer replenishing shells and a brief loss of momentum when a shield absorbs contact. Three later guardian trials combine transport and ecological hazards.

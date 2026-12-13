@@ -24,6 +24,9 @@ export function buildCampaign(original){
    if(stage===9&&region===9)seq.splice(2,0,'W');
    if(stage===9&&region===10)seq.splice(2,0,'V');
    if(stage===9&&region===11)seq.splice(2,0,'W');
+   if(stage===10&&region===8)seq.splice(2,0,'T');
+   if(stage===10&&region===10)seq.splice(2,0,'P');
+   if(stage===10&&region===11)seq.splice(2,0,'K');
    // Restore a crossing early in every biome, and recur at a steady cadence.
    // Keep original movement encounters; add the bridge beat rather than replacing them.
    if([1,2,4,5,7,9,10].includes(stage)&&!seq.some(k=>k==='M'||k==='E'))seq.push('M');
@@ -38,7 +41,7 @@ export function buildCampaign(original){
      else {const gap=320+hard*5,p={kind:'rail',left:x-70,right:x+gap-55,y:300,w:130-hard*5,h:20,period:5.6-hard*.1,offset:j%2*.7,anchorY:155};l.rides.push(p);ground(x+gap,x+gap+340);l.seeds.push([x+gap+65,306]);x+=gap+340;Object.assign(beat,{ride:l.rides.length-1,end:start+gap})}}
     else if(k==='S'){// Cloudbell species launch from one bank onto an elevated fungal shelf.
       const spring=[x-58,350];(l.springs??=[]).push(spring);l.solids.push([x+95,252,225-hard*10,22]);ground(x+385,x+725);l.seeds.push([x+185,218]);x+=725;Object.assign(beat,{spring,end:start+385})}
-    else {const a=x;ground(a,a+370);if(k==='T')l.thorns.push({x:a+140,w:55+hard*6,period:4.2-hard*.15,offset:j*.3});if(k==='P')l.pods.push({x:a+175,rootX:a+110,anchorY:130,floorY:350,period:4.8-hard*.15,offset:j*.6,fruitCount:3});if(k==='B'){l.predators.push({kind:'bramble',left:a+120,right:a+235,y:350,period:4,offset:j*.4});l.brush.push([a+20,75])}if(k==='K'){l.predators.push({kind:'kite',left:a+110,right:a+270,y:265,period:4.7,offset:j*.5});l.brush.push([a+25,80])}if(k==='J')l.solids.push([a+150,285,100,18]);if((k==='B'||k==='K')&&(stage<=4||j%3===0))l.shells.push(a+45);l.seeds.push([a+300,306]);x=a+370;beat.end=x}
+    else {const a=x;ground(a,a+370);if(k==='T')l.thorns.push({x:a+140,w:55+hard*6,period:4.2-hard*.15,offset:j*.3});if(k==='P')l.pods.push({x:a+175,rootX:a+110,anchorY:130,floorY:350,period:4.8-hard*.15,offset:j*.6,fruitCount:3});if(k==='B'){l.predators.push({kind:'bramble',left:a+120,right:a+235,y:350,period:4-.55*meta.challenge,offset:j*.4});l.brush.push([a+20,75])}if(k==='K'){l.predators.push({kind:'kite',left:a+110,right:a+270,y:265,period:4.7-.65*meta.challenge,offset:j*.5});l.brush.push([a+25,80])}if(k==='J')l.solids.push([a+150,285,100,18]);if((k==='B'||k==='K')&&(stage<=4||j%3===0))l.shells.push(a+45);l.seeds.push([a+300,306]);x=a+370;beat.end=x}
     if(k==='V'&&power==='lift'&&stage>=4)l.updrafts.push([start-35,75]);if(['R','W','V'].includes(k)&&power==='call'&&stage>=4)l.rides[beat.ride].callable=true;
     l.beats.push(beat);if(j%2===0||stage===10)l.checks.push(x-95);
    }
@@ -79,6 +82,6 @@ export function echoLevel(base){
  if(region%3===0){l.rides.push({kind:'rail',left:b-70,right:b+265,y:300,w:120,h:20,period:5.6,offset:0,anchorY:155});l.solids.push([b+320,350,360,100]);l.echoRide=l.rides.length-1;l.echoBank=b+320}
  else if(region%3===1){l.rides.push({kind:'swing',anchorX:b+155,anchorY:45,length:295,angle:.68,w:120,h:20,period:5.6,offset:0});l.solids.push([b+310,350,370,100]);l.echoRide=l.rides.length-1;l.echoBank=b+310}
  else {l.rides.push({kind:'lift',x:b-50,yLow:350,yHigh:190,w:125,h:20,period:5.8,offset:0,anchorX:b+10,anchorY:65});l.solids.push([b+90,190,130,22],[b+305,350,375,100]);l.echoRide=l.rides.length-1;l.echoBank=b+305}
- l.checks.push(b+450);l.width=b+680;l.exit=b+600;l.core=[b+520,310];l.seeds.push([a+330,306],[b+520,306]);l.echoGate=gate;l.beats.push({kind:'M',start:a,end:a+240,switch:gate},{kind:l.rides[l.echoRide].kind==='rail'?'R':l.rides[l.echoRide].kind==='swing'?'W':'V',start:b,end:l.echoBank,ride:l.echoRide});return l;
+ l.checks.push(b+450);l.width=b+680;l.exit=b+600;l.core=[b+520,310];l.seeds.push([a+330,306],[b+520,306]);l.echoGate=gate;l.start=start-105;l.echoStartBeat=l.beats.length;l.beats.push({kind:'M',start:a,end:a+240,switch:gate},{kind:l.rides[l.echoRide].kind==='rail'?'R':l.rides[l.echoRide].kind==='swing'?'W':'V',start:b,end:l.echoBank,ride:l.echoRide});return l;
 }
 export function finishEcho(save,region){if(!save.restored||!Number.isInteger(region)||region<0||region>=save.echoes.length)return false;save.echoes[region]=true;return save.echoes.every(Boolean)}
