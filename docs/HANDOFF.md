@@ -29,3 +29,6 @@ Finale guardian trial: three rooted light relays are activated in order, during 
 
 ## v0.6.1 — tablet and guardian refinement
 Tablet pinch-zoom mitigation: active play root touch-action:none and non-passive capture gesture guards, released logically on menu/pause. Guardian activation radius 44→66 horizontal, 30→55 vertical; ready window 80–86%, larger stable contextual button and queued activation if tapped while closed. Queue cancels on leaving range/respawn and cannot activate a later relay. No new permanent controls, no level or save changes. Actual tablet browser gesture validation remains required.
+
+## v0.6.2 — living crossings
+Bridge encounters distributed throughout all regions, nine biome styles, animated new decks, large contextual action. All 130 routes and bridge collision/activation checks run; phone/tablet visual enjoyment remains human validation. Original level geometry retained; original bridge visuals upgraded.

@@ -20,3 +20,5 @@ Regional gate: 13×10, original routes retained, region lock until preceding tri
 Finale guardian trial: three rooted light relays are activated in order, during visible open windows, before the final waystone awakens. No added combat HUD. Region powers also work on original stage eight after the corresponding relic is recovered. Legacy replay routes return to the next accessible stage.
 
 Tablet/guardian gate: active gameplay suppresses native multi-touch and WebKit gesture events without blocking single touch, menu/map pan remains available; relays accept a local early tap and resolve during open window, cancel if player leaves, activate once and in order; no exit before all relays. Validate on tablet in browser/PWA; mocked gesture events cannot prove browser behaviour.
+
+Crossing gate: each region has an activatable bridge in early stages and recurring later; distinct bridge types, visible deployment, no collision/shadow until new deck fully deployed, one-time activation survives retry, no permanent HUD, preserved original route IDs and saves. Real-device visual review pending.

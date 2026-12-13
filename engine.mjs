@@ -1722,12 +1722,13 @@ const ORIGINAL_LEVELS=[
 ];
 export const {levels:LEVELS,regions:REGIONS}=buildCampaign(ORIGINAL_LEVELS);
 export const TUNE={"speed":242,"accel":1950,"brake":2450,"airAccel":1400,"gravity":1480,"jump":545,"cut":0.48,"coyote":0.105,"buffer":0.12,"step":0.008333333333333333};
-function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0,relicFound:false,guardianLit:0,guardianQueued:-1,power:l.stage>=4&&l.stage!==8?l.power:null,airUsed:false};}
+function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],bridgeStarted:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0,relicFound:false,guardianLit:0,guardianQueued:-1,power:l.stage>=4&&l.stage!==8?l.power:null,airUsed:false};}
 function near(a,b,c){return Math.abs(a-b)<c}
 function ferryRect(l,time){if(!l.ferry)return null;const p=l.ferry;const x=p.left+(p.right-p.left)*(.5-.5*Math.cos(time*Math.PI*2/p.period));return [x,p.y,p.w,p.h]}
 function rideRect(p,time){const q=.5-.5*Math.cos((time+(p.offset||0))*Math.PI*2/p.period);if(p.kind==='lift')return [p.x,p.yLow+(p.yHigh-p.yLow)*q,p.w,p.h];if(p.kind==='swing'){const a=-p.angle+2*p.angle*q;return [p.anchorX+Math.sin(a)*p.length-p.w/2,p.anchorY+Math.cos(a)*p.length,p.w,p.h]}return [p.left+(p.right-p.left)*q,p.y,p.w,p.h]}
 function movingRects(l,time){const a=(l.rides||[]).map(p=>rideRect(p,time));const ferry=ferryRect(l,time);if(ferry)a.push(ferry);return a}
-function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(s.activated?.includes(k))out.push(l.switches[k].bridge);out.push(...movingRects(l,s.time));return out}
+function bridgeProgress(l,s,k){if(k<0)return s.lever?1:0;const p=l.switches?.[k];if(!p||!s.activated?.includes(k))return 0;const start=s.bridgeStarted?.[k];if(!p.duration||!Number.isFinite(start))return 1;return Math.max(0,Math.min(1,(s.time-start)/p.duration))}
+function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(bridgeProgress(l,s,k)>=1)out.push(l.switches[k].bridge);out.push(...movingRects(l,s.time));return out}
 function shadowSurface(l,s){const feet=s.y+40;let best=null;for(const [x,y,w,h] of solidRects(l,s)){if(s.x<x||s.x>x+w||y<feet-1||y-feet>165)continue;if(!best||y<best.y)best={x,y,w,h,distance:Math.max(0,y-feet)}}return best}
 function phase(time,period,offset=0){return ((time+offset)%period+period)%period/period}
 function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.right-p.left)*(.5-.5*Math.cos(q*Math.PI*2));const y=p.kind==='kite'?p.y+55*Math.pow(Math.max(0,Math.sin(q*Math.PI*2)),4):p.y-15;return {x,y,face:q<.5?1:-1}}
@@ -1754,7 +1755,7 @@ function tick(s,i,dt=TUNE.step){
  if(s.buffer>0&&s.coyote>0){s.vy=-TUNE.jump;s.grounded=false;s.coyote=0;s.buffer=0;s.squash=0}
  else if(i.jump&&s.power==='bounce'&&!s.grounded&&!s.airUsed&&s.vy>0){s.vy=-395;s.airUsed=true;s.buffer=0}
  if(i.release&&s.vy<0)s.vy*=TUNE.cut;
- if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch')s.activated.push(a.index);if(a?.kind==='guardian')s.guardianQueued=a.index}
+ if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch'){s.activated.push(a.index);s.bridgeStarted[a.index]=s.time}if(a?.kind==='guardian')s.guardianQueued=a.index}
  if(s.guardianQueued>=0){if(!guardianInRange(l,s)||s.guardianQueued!==s.guardianLit)s.guardianQueued=-1;else if(guardianReady(l,s)){s.guardianLit++;s.guardianQueued=-1}}
  const solids=solidRects(l,s);let nx=s.x+s.vx*dt;
  for(const [x,y,sw,sh] of solids){if(sh<50||s.y+h<=y+2||s.y>=y+sh)continue;if(s.x+w/2<=x&&nx+w/2>x){nx=x-w/2;s.vx=0}if(s.x-w/2>=x+sw&&nx-w/2<x+sw){nx=x+sw+w/2;s.vx=0}}
@@ -1777,4 +1778,4 @@ function tick(s,i,dt=TUNE.step){
  if(s.y>505){respawn(s);return}
  if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(!l.relicPickup||s.relicFound)&&(!l.guardian||s.guardianLit===l.guardian.nodes.length)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
 }
-export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects,guardianReady,guardianInRange};
+export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects,guardianReady,guardianInRange,bridgeProgress};

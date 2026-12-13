@@ -1,5 +1,5 @@
-import {LEVELS,REGIONS,makeState,tick,rideRect,actionTarget,solidRects,predatorPose,podPose,thornPhase,guardianReady} from '../engine.mjs';
-import {campaignSave,canPlay,completeStage} from '../campaign.mjs';
+import {LEVELS,REGIONS,makeState,tick,rideRect,actionTarget,solidRects,predatorPose,podPose,thornPhase,guardianReady,bridgeProgress,shadowSurface} from '../engine.mjs';
+import {campaignSave,canPlay,completeStage,BRIDGE_STYLES} from '../campaign.mjs';
 function assert(ok,msg){if(!ok)throw Error(msg)}
 assert(LEVELS.length===130&&REGIONS.length===13,'campaign size');
 assert(new Set(REGIONS.flatMap(r=>r.stages)).size===130,'unique levels');
@@ -13,7 +13,7 @@ for(const r of REGIONS){const l=LEVELS[r.stages[2]],s=makeState(r.stages[2]);s.x
 function route(id){const l=LEVELS[id],s=makeState(id);let beat=0,phase=0,launched=-1;for(let n=0;n<36000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s);
 const b=l.beats[beat];if(b){const x=s.x,k=b.kind;
 if(k==='G'||k==='J'){if(s.grounded&&x>b.jumpAt&&x<b.start+8)jump=true;if(x>b.end+50&&s.grounded){beat++;phase=0}}
-else if(k==='M'||k==='E'){const p=l.switches[b.switch];if(!s.activated.includes(b.switch)&&p.y<350&&s.grounded&&x>p.x-92&&x<p.x-35)jump=true;if(!s.activated.includes(b.switch)&&x>p.x+16){dir=-1;if(s.grounded)jump=true}if(x>b.end+35&&s.grounded){beat++;phase=0}}
+else if(k==='M'||k==='E'){const p=l.switches[b.switch];if(!s.activated.includes(b.switch)&&p.y<350&&s.grounded&&x>p.x-92&&x<p.x-35)jump=true;if(!s.activated.includes(b.switch)&&x>p.x+16){dir=-1;if(s.grounded)jump=true}if(s.activated.includes(b.switch)&&bridgeProgress(l,s,b.switch)<1&&x>b.start-55)dir=0;if(x>b.end+35&&s.grounded){beat++;phase=0}}
 else if(['R','W','V'].includes(k)){const p=l.rides[b.ride],r=rideRect(p,s.time),cx=r[0]+r[2]/2,approach=p.kind==='lift'?p.x+22:p.kind==='rail'?p.left+45:p.anchorX-Math.sin(p.angle)*p.length+22;
 if(phase===0&&x>=approach-12)phase=1;
 if(phase===1){dir=0;if(s.grounded&&Math.abs(s.vx)<1&&Math.abs(x-cx)<r[2]/2-7&&r[1]>=285){if(p.kind==='lift'&&Math.abs(s.y+40-r[1])<2)phase=2;else {jump=true;phase=2;launched=s.time}}}
@@ -41,3 +41,9 @@ console.log('PASS 117 new playable routes, campaign, relics, map locks and migra
 for(const r of REGIONS){const l=LEVELS[r.stages[9]],s=makeState(r.stages[9]);s.core=true;s.x=l.guardian.nodes[0]-60;s.y=310;s.time=l.guardian.period*.91;assert(!guardianReady(l,s),'closed');assert(actionTarget(l,s)?.kind==='guardian','wider reach while closed');tick(s,{act:true});assert(s.guardianLit===0&&s.guardianQueued===0,'queued');for(let i=0;i<180&&s.guardianLit===0;i++)tick(s,{});assert(s.guardianLit===1&&s.guardianQueued===-1,'queued activation');for(let i=0;i<180;i++)tick(s,{});assert(s.guardianLit===1,'no repeated activation');
 const q=makeState(r.stages[9]);q.x=l.guardian.nodes[0];q.y=310;q.time=l.guardian.period*.91;tick(q,{act:true});q.x=l.guardian.nodes[0]-100;tick(q,{});assert(q.guardianQueued===-1&&q.guardianLit===0,'cancel on leave');q.x=l.guardian.nodes[2];q.y=310;assert(actionTarget(l,q)?.kind!=='guardian','no skipping relays')}
 console.log('PASS forgiving guardian reach, early tap buffering, cancellation and order in all 13 regions');
+
+const styles=new Set();let bridgeStages=0,bridgeCount=0;
+for(const r of REGIONS){const first=LEVELS[r.stages[0]];assert(first.switches.length>0,'early bridge '+r.name);let n=0;for(const id of r.stages){const l=LEVELS[id];if(l.switches?.length||l.bridge){n++;bridgeStages++;bridgeCount+=(l.switches?.length||0)+(l.bridge?1:0)}for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!p.duration)continue;styles.add(p.style);const s=makeState(id);s.x=p.x;s.y=p.y-40;if(p.requires!==undefined)s.activated.push(p.requires);s.power=l.power;assert(bridgeProgress(l,s,k)===0&&!solidRects(l,s).includes(p.bridge),'closed');tick(s,{act:true});assert(s.activated.includes(k)&&bridgeProgress(l,s,k)<1&&!solidRects(l,s).includes(p.bridge),'deploying');s.x=p.bridge[0]+p.bridge[2]/2;s.y=220;assert(shadowSurface(l,s)===null,'no floating shadow');s.x=p.x;s.y=p.y-40;for(let i=0;i<100;i++)tick(s,{});assert(bridgeProgress(l,s,k)===1&&solidRects(l,s).includes(p.bridge),'open');s.y=600;tick(s,{});assert(bridgeProgress(l,s,k)===1&&s.activated.includes(k),'retained')}}
+assert(n>=7,'recurring bridges '+r.name)}
+assert(styles.size===new Set(BRIDGE_STYLES).size,'all styles');
+console.log('PASS '+bridgeStages+' stages with '+bridgeCount+' bridges, '+styles.size+' forms, deployment collision and retention');
