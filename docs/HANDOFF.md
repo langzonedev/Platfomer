@@ -21,3 +21,6 @@ Rebalanced all ten stages, retained movement tuning, made coastal water continuo
 
 ## v0.5.0 — playful crossings
 Added three post-restoration levels (11–13) and shared moving-platform physics on both axes, cable rails, vertical hoists and suspended carriers. Existing ten chapters unchanged. Local save migration retains unlocked progression. Original ghost controls, surface shadows and motion tuning retained. Validate actual phone timing, art and feel before arcade promotion.
+
+## v0.6.0 — regional campaign
+13 regions, 130 stages, stage 3 relic and stage 10 guardian trial, 13 preserved originals at stage 8. Original IDs stable. Legacy progress migrates into corresponding region access and original stage records; new stages require play. Stage map accessible from menu/pause/completion. Generated layouts use authored recipes and shared mechanics; independent visual design and human balancing remain follow-up. Functional power families and campaign progression tested; actual device fun/UX pending.

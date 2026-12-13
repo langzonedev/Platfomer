@@ -14,3 +14,5 @@ Cohesion gate: defeated creatures cease patrol and retreat at impact; pod source
 Progression gate: all ten revised routes complete with normal simulation inputs; difficulty focus increases by chapter; raised dependent switches reject ground-only and out-of-order activation; every checkpoint sits on terrain; no short wobbling ocean surface strokes. Phone testing remains mandatory for subjective curve.
 
 Transport gate: all 13 routes complete, moving deck carries standing rider on X and Y, detached jump retains normal control, shadow follows actual deck, original ferry preserved, chapter-10 completion unlocks reopened routes, physical supports match visual mechanisms. Phone validation pending.
+
+Regional gate: 13×10, original routes retained, region lock until preceding trial (legacy migration exception), stage unlocks, relic persistence, local powers, 130 route checks, guardian finale and final mother tree; map replay and no extra gameplay HUD. Device acceptance required.

@@ -1,7 +1,7 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.5.0 playful crossings candidate, 13 December 2026.
+Lang Systems Arcade • v0.6.0 regional campaign candidate, 13 December 2026.
 
-Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Thirteen levels: ten original chapters and three reopened transport routes. Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
+Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. 130 stages across 13 regions, ten per region (117 new authored-recipe stages plus 13 preserved originals). Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
 ## Run
 From repo root, run `python -m http.server 8000` and open http://localhost:8000. Direct file opening is not supported because the browser loads ES modules. For phone testing use a static HTTPS host or the PC's LAN IP on a trusted network (offline service worker requires secure context). Pages: https://langzonedev.github.io/Platfomer/.
@@ -22,3 +22,5 @@ World cohesion: fixed-position brambleback retreat; rooted canopy fruit with att
 All ten stages now have an authored skill tier and revised routes, from forgiving gaps to sequential raised controls and combined hazards. Water rendering uses continuous gradients rather than animated short surface strokes. Movement constants, save identity and ghost controls are unchanged.
 
 New: quarry hoist, suspended fruit carriers, water-channel trolley and a combined crossing. The rider moves with each platform on both axes; shadows use the same surface. Existing level-ten completion unlocks the new routes. No extra permanent controls.
+
+Campaign map: regions contain stages 1–10; stage 3 recovers a regional relic, stage 8 is the original route, stage 10 is a guardian trial. Four functional regional powers (glide, air hop, root resonance, living ward) are reused across differently named relics. Powers are active in their region's new stages after discovery, original stages retain their physics. Old saves retain original stage completions and best waylights, unlock corresponding regions; new stages are not falsely marked complete. The map allows replay of unlocked stages. The final mother-tree region is last.
