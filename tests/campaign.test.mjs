@@ -1,5 +1,5 @@
-import {LEVELS,REGIONS,makeState,tick,rideRect,actionTarget,solidRects,predatorPose,podPose,thornPhase,guardianReady,bridgeProgress,shadowSurface} from '../engine.mjs';
-import {campaignSave,canPlay,completeStage,BRIDGE_STYLES} from '../campaign.mjs';
+import {LEVELS,REGIONS,makeState,tick,rideRect,actionTarget,solidRects,predatorPose,podPose,thornPhase,guardianReady,bridgeProgress,shadowSurface,rideTime} from '../engine.mjs';
+import {campaignSave,canPlay,completeStage,BRIDGE_STYLES,echoLevel,finishEcho} from '../campaign.mjs';
 function assert(ok,msg){if(!ok)throw Error(msg)}
 assert(LEVELS.length===130&&REGIONS.length===13,'campaign size');
 assert(new Set(REGIONS.flatMap(r=>r.stages)).size===130,'unique levels');
@@ -10,11 +10,11 @@ assert(save.relics[0]&&save.unlocked===1,'relic and region unlock');
 const old=campaignSave({next:4,best:[1,2,3,4,0],completed:[true,true,true,true,false]},LEVELS,REGIONS);assert(old.unlocked===4&&old.completed[3]&&old.best[3]===4&&!old.completed[REGIONS[3].stages[0]],'legacy records');
 assert(campaignSave(JSON.parse(JSON.stringify(save)),LEVELS,REGIONS).next===save.next,'save roundtrip');
 for(const r of REGIONS){const l=LEVELS[r.stages[2]],s=makeState(r.stages[2]);s.x=l.relicPickup[0];s.y=310;tick(s,{});assert(s.relicFound&&s.power===r.power,'pickup '+r.name);const fin=LEVELS[r.stages[9]];assert(fin.guardian&&fin.finale,'finale');for(const id of r.stages){const q=LEVELS[id];for(const x of q.checks)assert(q.solids.some(([a,y,w,h])=>x>=a&&x<=a+w&&y===350&&h>=50),'ground checkpoint '+id)}}
-function route(id){const l=LEVELS[id],s=makeState(id);let beat=0,phase=0,launched=-1;for(let n=0;n<36000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s);
+function route(id){const l=LEVELS[id],s=makeState(id);let beat=0,phase=0,launched=-1;for(let n=0;n<36000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s)&&actionTarget(l,s)?.kind!=='call';
 const b=l.beats[beat];if(b){const x=s.x,k=b.kind;
 if(k==='G'||k==='J'){if(s.grounded&&x>b.jumpAt&&x<b.start+8)jump=true;if(x>b.end+50&&s.grounded){beat++;phase=0}}
 else if(k==='M'||k==='E'){const p=l.switches[b.switch];if(!s.activated.includes(b.switch)&&p.y<350&&s.grounded&&x>p.x-92&&x<p.x-35)jump=true;if(!s.activated.includes(b.switch)&&x>p.x+16){dir=-1;if(s.grounded)jump=true}if(s.activated.includes(b.switch)&&bridgeProgress(l,s,b.switch)<1&&x>b.start-55)dir=0;if(x>b.end+35&&s.grounded){beat++;phase=0}}
-else if(['R','W','V'].includes(k)){const p=l.rides[b.ride],r=rideRect(p,s.time),cx=r[0]+r[2]/2,approach=p.kind==='lift'?p.x+22:p.kind==='rail'?p.left+45:p.anchorX-Math.sin(p.angle)*p.length+22;
+else if(['R','W','V'].includes(k)){const p=l.rides[b.ride],r=rideRect(p,rideTime(s,b.ride)),cx=r[0]+r[2]/2,approach=p.kind==='lift'?p.x+22:p.kind==='rail'?p.left+45:p.anchorX-Math.sin(p.angle)*p.length+22;
 if(phase===0&&x>=approach-12)phase=1;
 if(phase===1){dir=0;if(s.grounded&&Math.abs(s.vx)<1&&Math.abs(x-cx)<r[2]/2-7&&r[1]>=285){if(p.kind==='lift'&&Math.abs(s.y+40-r[1])<2)phase=2;else {jump=true;phase=2;launched=s.time}}}
 if(phase===2){dir=0;if(s.grounded&&Math.abs(s.y+40-r[1])<2&&Math.abs(x-cx)<r[2]/2+8)phase=3;else if(s.grounded&&s.y>300&&s.vy===0&&s.time-launched>.25)phase=1}

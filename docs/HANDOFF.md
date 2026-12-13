@@ -35,3 +35,6 @@ Bridge encounters distributed throughout all regions, nine biome styles, animate
 
 ## v0.6.3 — arcade card and integration
 Original cover artwork and self-contained card, return-to-arcade menu link, scope service worker to game path. Existing catalogue independently hosted; catalogue editing access unavailable, so card integration remains pending. Gameplay input unchanged.
+
+## v0.7.0 — the returning light
+Stable mountain ridge vertices, region weather/light, revised power assignments and subtle region difficulty, mixed ride recipes, shorter shield grace, post-campaign echo paths and completion record. Original stage IDs and save key retained. Automated traversal and effect tests required; device art/game feel remain unverified.

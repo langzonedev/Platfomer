@@ -1,5 +1,5 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.6.3 arcade card and integration candidate, 13 December 2026.
+Lang Systems Arcade • v0.7.0 the returning light candidate, 13 December 2026.
 
 Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. 130 stages across 13 regions, ten per region (117 new authored-recipe stages plus 13 preserved originals). Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
@@ -32,3 +32,5 @@ Gameplay uses a mode-scoped native gesture guard (including multi-touch and WebK
 Activatable crossings occur throughout all thirteen regions, with nine bridge forms: drawbridge, lift, mushroom caps, floating pontoons, sliding rail deck, folding bridge, living vine, suspended rope and root bridge. New campaign bridges animate into place and only become walkable once deployed. Existing original routes keep their geometry, but their existing bridges receive regional visuals. Context controls stay local and forgiving.
 
 Arcade catalogue card artwork and preview: [arcade-card.html](arcade-card.html), [integration notes](docs/ARCADE_CARD.md). Return to Arcade link added to menu. Existing gameplay gesture guard retained; service worker restricted to this game's path.
+
+The Returning Light: fixed mountain ridges, regional weather and night lights, modest regional difficulty scaling, eight power families, mixed transport encounters and limited shield grace. Completing all region finales opens one optional echo route per region; return via the map, activate newly opened crossings and recover 13 returning lights for the Keeper of the Reach conclusion. Existing stage IDs and records retained.

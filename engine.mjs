@@ -1722,13 +1722,14 @@ const ORIGINAL_LEVELS=[
 ];
 export const {levels:LEVELS,regions:REGIONS}=buildCampaign(ORIGINAL_LEVELS);
 export const TUNE={"speed":242,"accel":1950,"brake":2450,"airAccel":1400,"gravity":1480,"jump":545,"cut":0.48,"coyote":0.105,"buffer":0.12,"step":0.008333333333333333};
-function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],bridgeStarted:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0,relicFound:false,guardianLit:0,guardianQueued:-1,power:l.stage>=4&&l.stage!==8?l.power:null,airUsed:false};}
+function makeState(index=0,variant=null){const l=variant||LEVELS[index];return {index,variant,echo:!!l.echo,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],bridgeStarted:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0,relicFound:false,guardianLit:0,guardianQueued:-1,power:l.stage>=4&&l.stage!==8?l.power:null,airUsed:false,rideCalls:[],wardUsed:false};}
 function near(a,b,c){return Math.abs(a-b)<c}
 function ferryRect(l,time){if(!l.ferry)return null;const p=l.ferry;const x=p.left+(p.right-p.left)*(.5-.5*Math.cos(time*Math.PI*2/p.period));return [x,p.y,p.w,p.h]}
 function rideRect(p,time){const q=.5-.5*Math.cos((time+(p.offset||0))*Math.PI*2/p.period);if(p.kind==='lift')return [p.x,p.yLow+(p.yHigh-p.yLow)*q,p.w,p.h];if(p.kind==='swing'){const a=-p.angle+2*p.angle*q;return [p.anchorX+Math.sin(a)*p.length-p.w/2,p.anchorY+Math.cos(a)*p.length,p.w,p.h]}return [p.left+(p.right-p.left)*q,p.y,p.w,p.h]}
-function movingRects(l,time){const a=(l.rides||[]).map(p=>rideRect(p,time));const ferry=ferryRect(l,time);if(ferry)a.push(ferry);return a}
+function rideTime(s,k){const c=s.rideCalls?.[k];return c===undefined?s.time:Math.max(0,s.time-c)}
+function movingRects(l,time,s=null){const a=(l.rides||[]).map((p,k)=>rideRect(p,s?rideTime(s,k):time));const ferry=ferryRect(l,time);if(ferry)a.push(ferry);return a}
 function bridgeProgress(l,s,k){if(k<0)return s.lever?1:0;const p=l.switches?.[k];if(!p||!s.activated?.includes(k))return 0;const start=s.bridgeStarted?.[k];if(!p.duration||!Number.isFinite(start))return 1;return Math.max(0,Math.min(1,(s.time-start)/p.duration))}
-function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(bridgeProgress(l,s,k)>=1)out.push(l.switches[k].bridge);out.push(...movingRects(l,s.time));return out}
+function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(bridgeProgress(l,s,k)>=1)out.push(l.switches[k].bridge);out.push(...movingRects(l,s.time,s));return out}
 function shadowSurface(l,s){const feet=s.y+40;let best=null;for(const [x,y,w,h] of solidRects(l,s)){if(s.x<x||s.x>x+w||y<feet-1||y-feet>165)continue;if(!best||y<best.y)best={x,y,w,h,distance:Math.max(0,y-feet)}}return best}
 function phase(time,period,offset=0){return ((time+offset)%period+period)%period/period}
 function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.right-p.left)*(.5-.5*Math.cos(q*Math.PI*2));const y=p.kind==='kite'?p.y+55*Math.pow(Math.max(0,Math.sin(q*Math.PI*2)),4):p.y-15;return {x,y,face:q<.5?1:-1}}
@@ -1738,29 +1739,29 @@ function thornPhase(p,time){const q=phase(time,p.period,p.offset);return q<.42?'
 function podPose(p,time){const q=phase(time,p.period,p.offset),anchor=p.anchorY??130,floor=p.floorY??350;const drop=Math.max(0,floor-15-anchor);if(q<.47)return {state:'idle',y:anchor,attached:true};if(q<.70)return {state:'warn',y:anchor,attached:true};if(q<.91)return {state:'fall',y:anchor+drop*Math.pow((q-.70)/.21,2),attached:false};return {state:'spent',y:floor-6,attached:false}}
 function guardianReady(l,s){if(!l.guardian||s.guardianLit>=l.guardian.nodes.length)return false;const q=phase(s.time,l.guardian.period,s.guardianLit*.55);return q<l.guardian.window}
 function guardianInRange(l,s){return Boolean(l.guardian&&s.guardianLit<l.guardian.nodes.length&&near(s.x,l.guardian.nodes[s.guardianLit],66)&&near(s.y+40,350,55))}
-function actionTarget(l,s){if(guardianInRange(l,s))return {kind:'guardian',index:s.guardianLit};if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&(!p.resonant||s.power==='reach')&&(p.requires===undefined||s.activated?.includes(p.requires))&&near(s.x,p.x,p.reachX??75)&&near(s.y+40,p.y,p.reachY??75))return {kind:'switch',index:k}}return null}
-function damage(s){if(s.grace>0)return false;if(s.shield){s.shield=false;s.grace=1.35;s.hitFlash=.4;return false}respawn(s);return true}
+function actionTarget(l,s){if(guardianInRange(l,s))return {kind:'guardian',index:s.guardianLit};if(l.lever&&!s.lever&&near(s.x,l.lever[0],75)&&near(s.y+40,l.lever[1],75))return {kind:'lever',index:-1};for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k];if(!s.activated?.includes(k)&&(!p.echo||s.echo)&&(!p.lantern||s.power==='lantern')&&(!p.resonant||s.power==='reach')&&(p.requires===undefined||s.activated?.includes(p.requires))&&near(s.x,p.x,p.reachX??75)&&near(s.y+40,p.y,p.reachY??75))return {kind:'switch',index:k}}if(s.power==='call')for(let k=0;k<(l.rides||[]).length;k++){const p=l.rides[k],dock=p.kind==='swing'?p.anchorX-Math.sin(p.angle)*p.length:p.kind==='lift'?p.x+30:p.left+45;if(p.callable&&s.rideCalls[k]===undefined&&near(s.x,dock-50,75)&&near(s.y+40,350,55))return {kind:'call',index:k}}return null}
+function damage(s){if(s.grace>0)return false;if(s.shield){s.shield=false;s.wardUsed=true;s.grace=s.variant?.challenge>.7||LEVELS[s.index]?.challenge>.7?.55:1.05;s.hitFlash=.4;return false}respawn(s);return true}
 function normaliseSave(o){const best=Array(LEVELS.length).fill(0);if(Array.isArray(o?.best))for(let k=0;k<best.length;k++)if(Number.isFinite(o.best[k]))best[k]=Math.max(0,Math.min(LEVELS[k].seeds.length,Math.floor(o.best[k])));let next=Number.isInteger(o?.next)?Math.max(0,Math.min(LEVELS.length-1,o.next)):0;const completed=Array(LEVELS.length).fill(false);for(let k=0;k<completed.length;k++)completed[k]=Boolean(o?.completed?.[k]||k<next);if([3,6].includes(o?.best?.length)&&next===o.best.length-1&&best[next]>0){completed[next]=true;next++}if(completed[next]&&next<LEVELS.length-1)next++;return {next,best,completed}}
-function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coyote:0,grounded:false,wasGrounded:false,notice:"Try again — you've got this.",noticeTime:1.4,shield:s.power==='ward',shellsTaken:[],guardianQueued:-1,grace:1,hidden:false,hitFlash:.35});s.falls++;}
+function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coyote:0,grounded:false,wasGrounded:false,notice:"Try again — you've got this.",noticeTime:1.4,shield:s.power==='ward'&&!s.wardUsed,shellsTaken:[],guardianQueued:-1,grace:1,hidden:false,hitFlash:.35});s.falls++;}
 function tick(s,i,dt=TUNE.step){
  if(s.finished)return;
- const l=LEVELS[s.index],w=27,h=40;
- const oldRides=movingRects(l,s.time);s.time+=dt;const newRides=movingRects(l,s.time);
+ const l=s.variant||LEVELS[s.index],w=27,h=40;
+ const oldRides=movingRects(l,s.time,s);s.time+=dt;const newRides=movingRects(l,s.time,s);
  if(s.grounded){const k=oldRides.findIndex(r=>Math.abs(s.y+h-r[1])<=1&&s.x+w/2>r[0]+2&&s.x-w/2<r[0]+r[2]-2);if(k>=0){s.x+=newRides[k][0]-oldRides[k][0];s.y+=newRides[k][1]-oldRides[k][1]}}s.grace=Math.max(0,s.grace-dt);s.hitFlash=Math.max(0,s.hitFlash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.squash=Math.max(0,s.squash-dt*4);
  const d=Math.max(-1,Math.min(1,i.dir||0));if(Math.abs(d)>.05)s.face=d>0?1:-1;
- const target=d*TUNE.speed,a=s.grounded?(Math.abs(d)>.05?TUNE.accel:TUNE.brake):TUNE.airAccel;
+ const slippery=s.grounded&&s.power!=='grip'&&(l.slick||[]).some(([x,w])=>s.x>=x&&s.x<=x+w);const target=d*TUNE.speed,a=(s.grounded?(Math.abs(d)>.05?TUNE.accel:TUNE.brake):TUNE.airAccel)*(slippery?.60:1);
  s.vx+=Math.max(-a*dt,Math.min(a*dt,target-s.vx));
  if(s.grounded)s.coyote=TUNE.coyote;else s.coyote=Math.max(0,s.coyote-dt);
  s.buffer=i.jump?TUNE.buffer:Math.max(0,s.buffer-dt);if(s.grounded)s.airUsed=false;
  if(s.buffer>0&&s.coyote>0){s.vy=-TUNE.jump;s.grounded=false;s.coyote=0;s.buffer=0;s.squash=0}
  else if(i.jump&&s.power==='bounce'&&!s.grounded&&!s.airUsed&&s.vy>0){s.vy=-395;s.airUsed=true;s.buffer=0}
  if(i.release&&s.vy<0)s.vy*=TUNE.cut;
- if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch'){s.activated.push(a.index);s.bridgeStarted[a.index]=s.time}if(a?.kind==='guardian')s.guardianQueued=a.index}
+ if(i.act){const a=actionTarget(l,s);if(a?.kind==='lever')s.lever=true;if(a?.kind==='switch'){s.activated.push(a.index);s.bridgeStarted[a.index]=s.time}if(a?.kind==='guardian')s.guardianQueued=a.index;if(a?.kind==='call')s.rideCalls[a.index]=s.time+(l.rides[a.index].offset||0)}
  if(s.guardianQueued>=0){if(!guardianInRange(l,s)||s.guardianQueued!==s.guardianLit)s.guardianQueued=-1;else if(guardianReady(l,s)){s.guardianLit++;s.guardianQueued=-1}}
  const solids=solidRects(l,s);let nx=s.x+s.vx*dt;
  for(const [x,y,sw,sh] of solids){if(sh<50||s.y+h<=y+2||s.y>=y+sh)continue;if(s.x+w/2<=x&&nx+w/2>x){nx=x-w/2;s.vx=0}if(s.x-w/2>=x+sw&&nx-w/2<x+sw){nx=x+sw+w/2;s.vx=0}}
  s.x=Math.max(w/2,Math.min(l.width-w/2,nx));
- const old=s.y+h;s.vy=Math.min(s.power==='glide'&&i.held&&s.vy>0?155:900,s.vy+TUNE.gravity*dt);let ny=s.y+s.vy*dt;s.grounded=false;
+ const old=s.y+h;const inWind=s.power==='lift'&&i.held&&(l.updrafts||[]).some(([x,w])=>s.x>=x&&s.x<=x+w)&&s.y>70;s.vy=Math.min(s.power==='glide'&&i.held&&s.vy>0?155:900,s.vy+TUNE.gravity*dt);if(inWind)s.vy=Math.max(-210,s.vy-dt*1950);let ny=s.y+s.vy*dt;s.grounded=false;
  if(s.vy>=0){let floor=Infinity;for(const [x,y,sw] of solids){if(s.x+w/2>x+2&&s.x-w/2<x+sw-2&&old<=y+1&&ny+h>=y)floor=Math.min(floor,y)}if(floor<Infinity){ny=floor-h;s.grounded=true;if(!s.wasGrounded&&s.vy>120)s.squash=.8;s.vy=0}}
  s.y=ny;
  if(s.grounded&&[...(l.springs||[]),...(l.spring?[l.spring]:[])].some(p=>near(s.x,p[0],28)&&near(s.y+h,p[1],5))){s.vy=-805;s.grounded=false;s.coyote=0;s.notice="Boing!";s.noticeTime=.75}
@@ -1774,8 +1775,8 @@ function tick(s,i,dt=TUNE.step){
  for(const p of l.pods||[]){const e=podPose(p,s.time);if(e.state==='fall'&&near(s.x,p.x,25)&&near(s.y+20,e.y,32)&&damage(s))return}
 
  for(let k=0;k<l.seeds.length;k++){const [x,y]=l.seeds[k];if(!s.collected.includes(k)&&near(s.x,x,28)&&near(s.y+20,y,32))s.collected.push(k)}
- for(const x of l.checks){if(s.grounded&&near(s.x,x,28)&&x>s.checkpoint){s.checkpoint=x;if(s.power==="ward")s.shield=true;s.notice="Waystone lit";s.noticeTime=1.2}}
+ for(const x of l.checks){if(s.grounded&&near(s.x,x,28)&&x>s.checkpoint){s.checkpoint=x;if(s.power==="ward"){s.shield=true;s.wardUsed=false}s.notice="Waystone lit";s.noticeTime=1.2}}
  if(s.y>505){respawn(s);return}
  if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(!l.relicPickup||s.relicFound)&&(!l.guardian||s.guardianLit===l.guardian.nodes.length)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
 }
-export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects,guardianReady,guardianInRange,bridgeProgress};
+export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects,guardianReady,guardianInRange,bridgeProgress,rideTime};
