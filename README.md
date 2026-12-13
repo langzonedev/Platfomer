@@ -34,3 +34,5 @@ Activatable crossings occur throughout all thirteen regions, with nine bridge fo
 Arcade catalogue card artwork and preview: [arcade-card.html](arcade-card.html), [integration notes](docs/ARCADE_CARD.md). Return to Arcade link added to menu. Existing gameplay gesture guard retained; service worker restricted to this game's path.
 
 The Returning Light: fixed mountain ridges, regional weather and night lights, modest regional difficulty scaling, eight power families, mixed transport encounters and limited shield grace. Completing all region finales opens one optional echo route per region; return via the map, activate newly opened crossings and recover 13 returning lights for the Keeper of the Reach conclusion. Existing stage IDs and records retained.
+
+The carrier whistle returns a carrier smoothly to its dock and holds briefly, rather than teleporting. The final mother-tree completion pauses for a short in-world restoration ceremony before the return-journey screen. Later shield pickups do not regenerate on retry.

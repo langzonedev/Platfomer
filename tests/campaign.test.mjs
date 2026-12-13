@@ -10,7 +10,7 @@ assert(save.relics[0]&&save.unlocked===1,'relic and region unlock');
 const old=campaignSave({next:4,best:[1,2,3,4,0],completed:[true,true,true,true,false]},LEVELS,REGIONS);assert(old.unlocked===4&&old.completed[3]&&old.best[3]===4&&!old.completed[REGIONS[3].stages[0]],'legacy records');
 assert(campaignSave(JSON.parse(JSON.stringify(save)),LEVELS,REGIONS).next===save.next,'save roundtrip');
 for(const r of REGIONS){const l=LEVELS[r.stages[2]],s=makeState(r.stages[2]);s.x=l.relicPickup[0];s.y=310;tick(s,{});assert(s.relicFound&&s.power===r.power,'pickup '+r.name);const fin=LEVELS[r.stages[9]];assert(fin.guardian&&fin.finale,'finale');for(const id of r.stages){const q=LEVELS[id];for(const x of q.checks)assert(q.solids.some(([a,y,w,h])=>x>=a&&x<=a+w&&y===350&&h>=50),'ground checkpoint '+id)}}
-function route(id){const l=LEVELS[id],s=makeState(id);let beat=0,phase=0,launched=-1;for(let n=0;n<36000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s)&&actionTarget(l,s)?.kind!=='call';
+function route(id,variant=null){const l=variant||LEVELS[id],s=makeState(id,variant);let beat=0,phase=0,launched=-1;for(let n=0;n<36000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s)&&actionTarget(l,s)?.kind!=='call';
 const b=l.beats[beat];if(b){const x=s.x,k=b.kind;
 if(k==='G'||k==='J'){if(s.grounded&&x>b.jumpAt&&x<b.start+8)jump=true;if(x>b.end+50&&s.grounded){beat++;phase=0}}
 else if(k==='M'||k==='E'){const p=l.switches[b.switch];if(!s.activated.includes(b.switch)&&p.y<350&&s.grounded&&x>p.x-92&&x<p.x-35)jump=true;if(!s.activated.includes(b.switch)&&x>p.x+16){dir=-1;if(s.grounded)jump=true}if(s.activated.includes(b.switch)&&bridgeProgress(l,s,b.switch)<1&&x>b.start-55)dir=0;if(x>b.end+35&&s.grounded){beat++;phase=0}}
@@ -47,3 +47,14 @@ for(const r of REGIONS){const first=LEVELS[r.stages[0]];assert(first.switches.le
 assert(n>=7,'recurring bridges '+r.name)}
 assert(styles.size===new Set(BRIDGE_STYLES).size,'all styles');
 console.log('PASS '+bridgeStages+' stages with '+bridgeCount+' bridges, '+styles.size+' forms, deployment collision and retention');
+
+const completedCampaign=campaignSave({campaign:1,completed:Array(130).fill(true),unlocked:12},LEVELS,REGIONS);assert(completedCampaign.restored&&completedCampaign.echoes.every(v=>!v),'old complete saves unlock return');
+assert(!finishEcho(campaignSave(null,LEVELS,REGIONS),0),'locked echo');
+for(const r of REGIONS){const id=r.stages[8],normal=LEVELS[id],echo=echoLevel(normal);assert(echo.width>normal.width&&echo.echo&&echo.switches[echo.echoGate].echo,'new sealed path');const s=route(id,echo);assert(s.finished&&s.activated.includes(echo.echoGate),'echo route '+r.name);finishEcho(completedCampaign,r.id)}
+assert(completedCampaign.echoes.every(Boolean),'keeper reward');assert(campaignSave(JSON.parse(JSON.stringify(completedCampaign)),LEVELS,REGIONS).echoes.every(Boolean),'echo persistence');
+console.log('PASS 13 return routes and post-game save migration');
+const gripId=REGIONS[3].stages[3],gripLevel=LEVELS[gripId],grip=makeState(gripId),slip=makeState(gripId);assert(gripLevel.slick.length,'wet patches');grip.x=slip.x=gripLevel.slick[0][0]+10;grip.grounded=slip.grounded=true;grip.vx=slip.vx=200;slip.power=null;tick(grip,{});tick(slip,{});assert(grip.vx<slip.vx,'surefoot');
+const lightId=REGIONS[5].stages[3],light=makeState(lightId),lp=LEVELS[lightId].switches.find(p=>p.lantern);light.x=lp.x;light.y=lp.y-40;assert(actionTarget(LEVELS[lightId],light)?.kind==='switch','lantern relay');light.power=null;assert(!actionTarget(LEVELS[lightId],light),'dark relay');
+const windId=REGIONS[9].stages[3],wind=makeState(windId),draft=LEVELS[windId].updrafts[0];wind.x=draft[0]+20;wind.y=200;wind.vy=0;for(let i=0;i<30;i++)tick(wind,{held:true});assert(wind.vy<0,'wind sail');
+const callId=REGIONS[10].stages[3],call=makeState(callId),cl=LEVELS[callId],k=cl.rides.findIndex(p=>p.callable),p=cl.rides[k];call.x=p.anchorX-Math.sin(p.angle)*p.length-50;call.y=310;call.time=1.4;const prev=rideRect(p,rideTime(call,k));assert(actionTarget(cl,call)?.kind==='call','call dock');tick(call,{act:true});const next=rideRect(p,rideTime(call,k));assert(Math.abs(next[0]-prev[0])<5,'no teleport');assert(call.rideCalls[k],'call booked');for(let i=0;i<720;i++)tick(call,{});assert(Number.isFinite(rideTime(call,k)),'carrier resumes');
+console.log('PASS four new regional powers and smooth carrier recall');
