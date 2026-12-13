@@ -1,4 +1,4 @@
-import {LEVELS,TUNE,makeState,tick,ferryRect,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose} from '../engine.mjs';
+import {LEVELS,TUNE,makeState,tick,ferryRect,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects} from '../engine.mjs';
 function assert(b,m){if(!b)throw Error(m)}
 function qa(){const out=[];const test=(name,f)=>{f();out.push(name)};const step=(s,n,i={})=>{for(let j=0;j<n;j++)tick(s,j===0?i:{dir:i.dir})};
 test("idle and floor",()=>{let s=makeState();step(s,60);assert(s.grounded&&s.y===310&&s.x===55,"floor")});
@@ -45,11 +45,33 @@ function advancedRoute(k){const l=LEVELS[k],s=makeState(k);let lastX=s.x,stuck=0
  tick(s,{dir,jump,act});if(Math.abs(s.x-lastX)<.001)stuck++;else stuck=0;lastX=s.x;
  if(stuck>1000||s.falls>14)throw Error("route stuck "+k+" x="+s.x+" falls="+s.falls+" core="+s.core+" t="+s.time)}
  assert(s.finished,"advanced route "+k+" x="+s.x+" falls="+s.falls+" core="+s.core);return s}
-test("all four new worlds can be completed",()=>{for(let k=6;k<LEVELS.length;k++){const s=advancedRoute(k);console.log("route "+(k+1)+" retries "+s.falls+" time "+s.time.toFixed(2))}});
+test("all four new worlds can be completed",()=>{for(let k=6;k<10;k++){const s=advancedRoute(k);console.log("route "+(k+1)+" retries "+s.falls+" time "+s.time.toFixed(2))}});
 
 test("defeated grazer retreats at fixed impact location",()=>{let s=makeState(6);const p=LEVELS[6].predators[0];s.x=predatorPose(p,0).x;s.y=275;s.vy=300;step(s,6);const first=retreatPose(s,0);assert(first?.visible,"retreat");step(s,20);const mid=retreatPose(s,0);assert(mid.x===first.x&&mid.progress>first.progress,"fixed");step(s,100);assert(!retreatPose(s,0).visible&&s.stunned.includes(0),"gone")});
 test("fruit comes from rooted host and lands at terrain",()=>{for(const l of LEVELS)for(const p of l.pods||[]){assert(l.solids.some(([x,y,w,h])=>p.rootX>=x&&p.rootX<=x+w&&y===p.floorY&&h>=50),"root");assert(l.solids.some(([x,y,w,h])=>p.x>=x&&p.x<=x+w&&y===p.floorY&&h>=50),"landing");assert(podPose(p,-p.offset).attached,"attached");const e=podPose(p,p.period*.8-p.offset);assert(e.state==="fall"&&!e.attached&&e.y>p.anchorY&&e.y<p.floorY,"fall");assert(podPose(p,p.period*.95-p.offset).y===p.floorY-6,"landed")}});
 test("raised dependent control needs sequence and elevation",()=>{const l=LEVELS[8],s=makeState(8),p=l.switches[1];s.x=p.x;s.y=p.y-40;assert(!actionTarget(l,s),"dependency");s.activated.push(0);s.y=310;assert(!actionTarget(l,s),"height");s.y=p.y-40;assert(actionTarget(l,s)?.index===1,"local");step(s,1,{act:true});assert(s.activated.includes(1),"activated")});
 test("progression metadata and checkpoints are grounded",()=>{for(let k=0;k<LEVELS.length;k++){const l=LEVELS[k];assert(l.difficulty.tier===k+1,"tier");for(const c of l.checks)assert(l.solids.some(([x,y,w,h])=>c>=x+10&&c<=x+w-10&&y===350&&h>=50),"checkpoint "+k+" "+c);for(const p of l.switches||[])assert(l.solids.some(([x,y,w])=>p.x>=x&&p.x<=x+w&&y===p.y),"switch surface "+k)}});
+
+// Route controller uses only directional input and jump, waits for each machine at its dock.
+function transportRoute(k){const l=LEVELS[k],s=makeState(k);let ride=0,stage=0;
+for(let n=0;n<18000&&!s.finished;n++){let dir=1,jump=false;
+ const p=l.rides[ride];if(p){const r=rideRect(p,s.time),cx=r[0]+r[2]/2;const approach=p.kind==='lift'?p.x+22:p.kind==='rail'?p.left+45:p.anchorX-Math.sin(p.angle)*p.length+22;
+ if(stage===0&&s.x>=approach-12)stage=1;
+ if(stage===1){dir=0;if(s.grounded&&Math.abs(s.vx)<1&&Math.abs(s.x-cx)<r[2]/2-7&&r[1]>=285){if(p.kind==='lift'&&Math.abs(s.y+40-r[1])<2){stage=2}else{jump=true;stage=2}}}
+ if(stage===2){dir=0;if(s.grounded&&Math.abs(s.y+40-r[1])<2&&Math.abs(s.x-cx)<r[2]/2+8){stage=3}}
+ if(stage===3){dir=0;const ready=p.kind==='lift'?r[1]<200:p.kind==='rail'?r[0]>p.right-18:cx>p.anchorX+Math.sin(p.angle)*p.length-16;if(ready&&s.grounded){jump=true;dir=1;stage=4}}
+ if(stage===4){dir=1;if(p.kind==='lift'){const ledge=l.solids.find(([x,y,w])=>y===190&&x>p.x&&x<p.x+250);if(ledge&&s.grounded&&s.x>ledge[0]+ledge[2]-32&&s.x<ledge[0]+ledge[2]+5)jump=true}
+ const end=p.kind==='lift'?p.x+420:p.kind==='rail'?p.right+115:p.anchorX+Math.sin(p.angle)*p.length+80;if(s.x>end&&s.grounded&&s.y>300){ride++;stage=0}}
+ }
+ if(!p&&s.grounded&&!s.core&&s.x>l.core[0]-100&&s.x<l.core[0]-40)jump=true;
+ if(!p&&!s.core&&s.x>l.core[0]+15){dir=-1;if(s.grounded)jump=true}
+ tick(s,{dir,jump,act:!!actionTarget(l,s)});if(s.falls>0)throw Error("transport fall "+k+" stage "+stage+" ride "+ride+" x "+s.x+" t "+s.time);
+}
+assert(s.finished,"transport stuck "+k+" stage "+stage+" ride "+ride+" x "+s.x+" y "+s.y+" t "+s.time);return s}
+test("three reopened transport routes traversable",()=>{for(let k=10;k<LEVELS.length;k++){const s=transportRoute(k);console.log("transport "+(k+1)+" "+s.time.toFixed(2)+" sec")}});
+test("vertical hoist carries grounded rider and shadow",()=>{let s=makeState(10),l=LEVELS[10],p=l.rides[0];s.x=p.x+60;s.y=310;s.grounded=true;step(s,120);const r=rideRect(p,s.time);assert(s.grounded&&Math.abs(s.y+40-r[1])<.01,"vertical carry");assert(shadowSurface(l,s)?.y===r[1],"shadow");step(s,1,{jump:true});assert(!s.grounded&&s.vy<0,"jump off")});
+test("swing carries on both axes",()=>{let s=makeState(11),p=LEVELS[11].rides[0],r=rideRect(p,0);s.x=r[0]+p.w/2;s.y=r[1]-40;s.grounded=true;step(s,100);r=rideRect(p,s.time);assert(s.grounded&&Math.abs(s.x-r[0]-p.w/2)<.01&&Math.abs(s.y+40-r[1])<.01,"swing carry")});
+test("completed chapter ten unlocks epilogue",()=>{let s=normaliseSave({next:9,best:Array(10).fill(0),completed:Array(10).fill(true)});assert(s.next===10&&s.completed[9],"unlock")});
+
 return out}
 for(const n of qa()) console.log('PASS '+n);

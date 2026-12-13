@@ -18,3 +18,6 @@ Restored Tavi display name, preserved storage key. Corrected stationary retreat 
 
 ## v0.4.0 — progression
 Rebalanced all ten stages, retained movement tuning, made coastal water continuous and removed wobbling strokes. Two late linked elevated switches require local activation and prior switch; checkpoints and geometry updated. Test on phone from level one; verify actual ease, hazard legibility, timings and stable ocean. Scripted traversal is not human difficulty evidence.
+
+## v0.5.0 — playful crossings
+Added three post-restoration levels (11–13) and shared moving-platform physics on both axes, cable rails, vertical hoists and suspended carriers. Existing ten chapters unchanged. Local save migration retains unlocked progression. Original ghost controls, surface shadows and motion tuning retained. Validate actual phone timing, art and feel before arcade promotion.

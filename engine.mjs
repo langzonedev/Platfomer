@@ -1359,13 +1359,373 @@ export const LEVELS=[
         "elevated final heartlight"
       ]
     }
+  },
+  {
+    "title": "The Windlass Heights",
+    "desc": "Ride the old quarry hoist",
+    "theme": 10,
+    "width": 2180,
+    "start": 55,
+    "exit": 2070,
+    "solids": [
+      [
+        0,
+        350,
+        525,
+        100
+      ],
+      [
+        615,
+        190,
+        130,
+        22
+      ],
+      [
+        830,
+        350,
+        1350,
+        100
+      ],
+      [
+        1250,
+        285,
+        110,
+        18
+      ],
+      [
+        1660,
+        280,
+        130,
+        18
+      ]
+    ],
+    "checks": [
+      410,
+      920,
+      1510,
+      1940
+    ],
+    "seeds": [
+      [
+        200,
+        306
+      ],
+      [
+        480,
+        306
+      ],
+      [
+        670,
+        156
+      ],
+      [
+        920,
+        306
+      ],
+      [
+        1305,
+        251
+      ],
+      [
+        1715,
+        246
+      ],
+      [
+        1960,
+        306
+      ]
+    ],
+    "core": [
+      1715,
+      240
+    ],
+    "signs": [],
+    "switches": [],
+    "rides": [
+      {
+        "kind": "lift",
+        "x": 475,
+        "yLow": 350,
+        "yHigh": 190,
+        "w": 125,
+        "h": 20,
+        "period": 5.8,
+        "offset": 0,
+        "anchorX": 536,
+        "anchorY": 65
+      }
+    ],
+    "difficulty": {
+      "tier": 11,
+      "focus": "Vertical travel and high landings",
+      "required": [
+        "ride quarry hoist",
+        "cross raised ledge",
+        "retrieve elevated heartlight"
+      ]
+    }
+  },
+  {
+    "title": "The Swaying Orchard",
+    "desc": "Cross the old fruit-carriers",
+    "theme": 11,
+    "width": 2570,
+    "start": 55,
+    "exit": 2460,
+    "solids": [
+      [
+        0,
+        350,
+        530,
+        100
+      ],
+      [
+        835,
+        350,
+        610,
+        100
+      ],
+      [
+        1755,
+        350,
+        815,
+        100
+      ],
+      [
+        1050,
+        285,
+        115,
+        18
+      ],
+      [
+        1990,
+        280,
+        140,
+        18
+      ]
+    ],
+    "checks": [
+      425,
+      930,
+      1330,
+      1840,
+      2320
+    ],
+    "seeds": [
+      [
+        210,
+        306
+      ],
+      [
+        485,
+        306
+      ],
+      [
+        940,
+        306
+      ],
+      [
+        1105,
+        251
+      ],
+      [
+        1380,
+        306
+      ],
+      [
+        1850,
+        306
+      ],
+      [
+        2050,
+        245
+      ],
+      [
+        2360,
+        306
+      ]
+    ],
+    "core": [
+      2050,
+      240
+    ],
+    "signs": [],
+    "switches": [],
+    "rides": [
+      {
+        "kind": "swing",
+        "anchorX": 682,
+        "anchorY": 45,
+        "length": 295,
+        "angle": 0.68,
+        "w": 124,
+        "h": 20,
+        "period": 5.6,
+        "offset": 0
+      },
+      {
+        "kind": "swing",
+        "anchorX": 1600,
+        "anchorY": 45,
+        "length": 295,
+        "angle": 0.68,
+        "w": 124,
+        "h": 20,
+        "period": 6,
+        "offset": 1.1
+      }
+    ],
+    "difficulty": {
+      "tier": 12,
+      "focus": "Swinging crossings",
+      "required": [
+        "board two suspended carriers",
+        "wait for the arc",
+        "jump onto opposite bank"
+      ]
+    }
+  },
+  {
+    "title": "The Tideglass Works",
+    "desc": "Restore the channel's ferry and lift",
+    "theme": 12,
+    "width": 3180,
+    "start": 55,
+    "exit": 3070,
+    "solids": [
+      [
+        0,
+        350,
+        520,
+        100
+      ],
+      [
+        840,
+        350,
+        590,
+        100
+      ],
+      [
+        1520,
+        190,
+        140,
+        22
+      ],
+      [
+        1770,
+        350,
+        1410,
+        100
+      ],
+      [
+        2080,
+        280,
+        120,
+        18
+      ],
+      [
+        2700,
+        280,
+        130,
+        18
+      ]
+    ],
+    "checks": [
+      405,
+      930,
+      1310,
+      1860,
+      2450,
+      2940
+    ],
+    "seeds": [
+      [
+        185,
+        306
+      ],
+      [
+        465,
+        306
+      ],
+      [
+        940,
+        306
+      ],
+      [
+        1300,
+        306
+      ],
+      [
+        1580,
+        155
+      ],
+      [
+        1870,
+        306
+      ],
+      [
+        2140,
+        246
+      ],
+      [
+        2760,
+        246
+      ],
+      [
+        2970,
+        306
+      ]
+    ],
+    "core": [
+      2760,
+      240
+    ],
+    "signs": [],
+    "switches": [],
+    "rides": [
+      {
+        "kind": "rail",
+        "left": 450,
+        "right": 785,
+        "y": 300,
+        "w": 130,
+        "h": 20,
+        "period": 5.6,
+        "offset": 0,
+        "anchorY": 155
+      },
+      {
+        "kind": "lift",
+        "x": 1380,
+        "yLow": 350,
+        "yHigh": 190,
+        "w": 125,
+        "h": 20,
+        "period": 5.4,
+        "offset": 0.8,
+        "anchorX": 1440,
+        "anchorY": 65
+      }
+    ],
+    "difficulty": {
+      "tier": 13,
+      "focus": "Link different machines",
+      "required": [
+        "ride water-channel trolley",
+        "ride hoist",
+        "cross high ledge",
+        "return heartlight"
+      ]
+    }
   }
 ];
 export const TUNE={"speed":242,"accel":1950,"brake":2450,"airAccel":1400,"gravity":1480,"jump":545,"cut":0.48,"coyote":0.105,"buffer":0.12,"step":0.008333333333333333};
 function makeState(index=0){const l=LEVELS[index];return {index,x:l.start,y:310,vx:0,vy:0,grounded:false,coyote:0,buffer:0,face:1,checkpoint:l.start,collected:[],lever:false,finished:false,falls:0,time:0,squash:0,wasGrounded:false,notice:"",noticeTime:0,core:false,activated:[],stunned:[],retreats:[],shield:false,shellsTaken:[],grace:0,hidden:false,hitFlash:0};}
 function near(a,b,c){return Math.abs(a-b)<c}
 function ferryRect(l,time){if(!l.ferry)return null;const p=l.ferry;const x=p.left+(p.right-p.left)*(.5-.5*Math.cos(time*Math.PI*2/p.period));return [x,p.y,p.w,p.h]}
-function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(s.activated?.includes(k))out.push(l.switches[k].bridge);const ferry=ferryRect(l,s.time);if(ferry)out.push(ferry);return out}
+function rideRect(p,time){const q=.5-.5*Math.cos((time+(p.offset||0))*Math.PI*2/p.period);if(p.kind==='lift')return [p.x,p.yLow+(p.yHigh-p.yLow)*q,p.w,p.h];if(p.kind==='swing'){const a=-p.angle+2*p.angle*q;return [p.anchorX+Math.sin(a)*p.length-p.w/2,p.anchorY+Math.cos(a)*p.length,p.w,p.h]}return [p.left+(p.right-p.left)*q,p.y,p.w,p.h]}
+function movingRects(l,time){const a=(l.rides||[]).map(p=>rideRect(p,time));const ferry=ferryRect(l,time);if(ferry)a.push(ferry);return a}
+function solidRects(l,s){const out=[...l.solids];if(s.lever&&l.bridge)out.push(l.bridge);for(let k=0;k<(l.switches||[]).length;k++)if(s.activated?.includes(k))out.push(l.switches[k].bridge);out.push(...movingRects(l,s.time));return out}
 function shadowSurface(l,s){const feet=s.y+40;let best=null;for(const [x,y,w,h] of solidRects(l,s)){if(s.x<x||s.x>x+w||y<feet-1||y-feet>165)continue;if(!best||y<best.y)best={x,y,w,h,distance:Math.max(0,y-feet)}}return best}
 function phase(time,period,offset=0){return ((time+offset)%period+period)%period/period}
 function predatorPose(p,time){const q=phase(time,p.period,p.offset),x=p.left+(p.right-p.left)*(.5-.5*Math.cos(q*Math.PI*2));const y=p.kind==='kite'?p.y+55*Math.pow(Math.max(0,Math.sin(q*Math.PI*2)),4):p.y-15;return {x,y,face:q<.5?1:-1}}
@@ -1380,8 +1740,8 @@ function respawn(s){Object.assign(s,{x:s.checkpoint,y:310,vx:0,vy:0,buffer:0,coy
 function tick(s,i,dt=TUNE.step){
  if(s.finished)return;
  const l=LEVELS[s.index],w=27,h=40;
- const oldFerry=ferryRect(l,s.time);s.time+=dt;const newFerry=ferryRect(l,s.time);
- if(oldFerry&&s.grounded&&Math.abs(s.y+h-oldFerry[1])<=1&&s.x+w/2>oldFerry[0]+2&&s.x-w/2<oldFerry[0]+oldFerry[2]-2)s.x+=newFerry[0]-oldFerry[0];s.grace=Math.max(0,s.grace-dt);s.hitFlash=Math.max(0,s.hitFlash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.squash=Math.max(0,s.squash-dt*4);
+ const oldRides=movingRects(l,s.time);s.time+=dt;const newRides=movingRects(l,s.time);
+ if(s.grounded){const k=oldRides.findIndex(r=>Math.abs(s.y+h-r[1])<=1&&s.x+w/2>r[0]+2&&s.x-w/2<r[0]+r[2]-2);if(k>=0){s.x+=newRides[k][0]-oldRides[k][0];s.y+=newRides[k][1]-oldRides[k][1]}}s.grace=Math.max(0,s.grace-dt);s.hitFlash=Math.max(0,s.hitFlash-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);s.squash=Math.max(0,s.squash-dt*4);
  const d=Math.max(-1,Math.min(1,i.dir||0));if(Math.abs(d)>.05)s.face=d>0?1:-1;
  const target=d*TUNE.speed,a=s.grounded?(Math.abs(d)>.05?TUNE.accel:TUNE.brake):TUNE.airAccel;
  s.vx+=Math.max(-a*dt,Math.min(a*dt,target-s.vx));
@@ -1410,4 +1770,4 @@ function tick(s,i,dt=TUNE.step){
  if(s.y>505){respawn(s);return}
  if(s.grounded&&s.x>l.exit-28&&(!l.lever||s.lever)&&(!l.core||s.core)&&(l.switches||[]).every((_,k)=>s.activated.includes(k)))s.finished=true;
 }
-export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose};
+export {makeState,tick,respawn,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,damage,retreatPose,rideRect,movingRects};

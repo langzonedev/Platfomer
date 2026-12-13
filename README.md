@@ -1,7 +1,7 @@
 # Tavi: The Wandering World (Platfomer)
-Lang Systems Arcade • v0.4.0 progressive challenge candidate, 13 December 2026.
+Lang Systems Arcade • v0.5.0 playful crossings candidate, 13 December 2026.
 
-Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Ten levels: six introductory chapters and four longer wilderness chapters. Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
+Original landscape-first 2.5D platformer about a wayfinder reconnecting a living world. Thirteen levels: ten original chapters and three reopened transport routes. Heartlights rekindle waystones; optional waylights reward exploration. New predators, concealment, defensive stomps, protective shells, warning-based falling pods, pulsing thorns and multi-switch bridges. No accounts, dependencies, external assets or backend.
 
 ## Run
 From repo root, run `python -m http.server 8000` and open http://localhost:8000. Direct file opening is not supported because the browser loads ES modules. For phone testing use a static HTTPS host or the PC's LAN IP on a trusted network (offline service worker requires secure context). Pages: https://langzonedev.github.io/Platfomer/.
@@ -20,3 +20,5 @@ See [world bible](docs/WORLD_BIBLE.md). No new permanent controls or gameplay te
 World cohesion: fixed-position brambleback retreat; rooted canopy fruit with attached stem, descent and landing; distinct biome scenery and parallax. No level geometry or movement tuning changes. See the world bible for ecological rationale.
 
 All ten stages now have an authored skill tier and revised routes, from forgiving gaps to sequential raised controls and combined hazards. Water rendering uses continuous gradients rather than animated short surface strokes. Movement constants, save identity and ghost controls are unchanged.
+
+New: quarry hoist, suspended fruit carriers, water-channel trolley and a combined crossing. The rider moves with each platform on both axes; shadows use the same surface. Existing level-ten completion unlocks the new routes. No extra permanent controls.

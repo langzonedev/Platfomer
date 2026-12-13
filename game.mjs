@@ -1,4 +1,4 @@
-import {LEVELS,TUNE,makeState,tick,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,retreatPose} from './engine.mjs';
+import {LEVELS,TUNE,makeState,tick,ferryRect,solidRects,shadowSurface,normaliseSave,predatorPose,thornPhase,podPose,actionTarget,retreatPose,rideRect} from './engine.mjs';
 import {BIOMES,terrainDecor,createWorldArt} from './world.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene'),g=canvas.getContext('2d'),keys=new Set();
 let save=normaliseSave(null);try{save=normaliseSave(JSON.parse(localStorage.getItem('tavi-v1')))}catch{}
@@ -31,7 +31,7 @@ $('pause').onclick=togglePause;
 $('primary').onclick=()=>{if(mode==='menu')start(save.next);else if(mode==='pause')togglePause();else if(mode==='complete')start(s.index+1);else if(mode==='end')start(0)};
 $('secondary').onclick=()=>start(mode==='pause'?s.index:0);
 if(save.next>0){$('primary').textContent='Continue wandering';$('secondary').hidden=false}
-function finish(){save.completed[s.index]=true;save.best[s.index]=Math.max(save.best[s.index]||0,s.collected.length);save.next=Math.min(LEVELS.length-1,Math.max(save.next,s.index+1));try{localStorage.setItem('tavi-v1',JSON.stringify(save))}catch{}mode=s.index===LEVELS.length-1?'end':'complete';panel(mode==='end'?'The heart is alive!':'Waystone rekindled',LEVELS[s.index].title,(mode==='end'?'The Reach shines again. ':'A little more of the world is alive. ')+s.collected.length+' of '+LEVELS[s.index].seeds.length+' waylights',mode==='end'?'Wander again':'Next little adventure',false)}
+function finish(){save.completed[s.index]=true;save.best[s.index]=Math.max(save.best[s.index]||0,s.collected.length);save.next=Math.min(LEVELS.length-1,Math.max(save.next,s.index+1));try{localStorage.setItem('tavi-v1',JSON.stringify(save))}catch{}mode=s.index===LEVELS.length-1?'end':'complete';panel(s.index===9?'The heart is alive!':mode==='end'?'The Reach is connected!':'Waystone rekindled',LEVELS[s.index].title,(s.index===9?'The old routes are waking. ':mode==='end'?'The Reach shines again. ':'A little more of the world is alive. ')+s.collected.length+' of '+LEVELS[s.index].seeds.length+' waylights',mode==='end'?'Wander again':'Next little adventure',false)}
 function ellipse(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
 function path(c,pts){g.fillStyle=c;g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(1))g.lineTo(...p);g.closePath();g.fill()}
 function round(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
@@ -47,6 +47,13 @@ function drawLife(l,t){
  for(let k=0;k<(l.switches||[]).length;k++){const p=l.switches[k],on=s.activated.includes(k);round(p.x-16,p.y-17,32,17,5,'#8d7a61');line(p.x,p.y-14,p.x+(on?16:-16),p.y-42,'#635d57',6);ellipse(p.x+(on?16:-16),p.y-42,9,9,on?'#9eda9c':(p.requires!==undefined&&!s.activated.includes(p.requires)?'#90958d':'#eab665'));line(p.x,p.y,p.x,348,'#8b8068',3);line(p.x,348,p.bridge[0],348,on?'#d2d99b':'#8b8068',2)}
  if(l.core&&!s.core){const [x,y]=l.core;const bob=reduce?0:Math.sin(t*3)*4;ellipse(x,y+bob,25,25,'#ffe9a640');ellipse(x,y+bob,17,17,'#ffdf8277');diamond(x,y+bob,15,'#ffd56c');diamond(x,y+bob-3,7,'#fff9d6')}
 }
+// Draw machinery in the same coordinate system as its collision surface.
+function drawRide(p,t){const [x,y,w,h]=rideRect(p,s.time),cx=x+w/2;
+ if(p.kind==='lift'){const a=p.anchorX;for(const dx of [-46,46]){line(a+dx,350,a+dx,p.anchorY,'#796b59',9);line(a+dx,350,a+dx,p.anchorY,'#aa9473',3)}line(a-55,p.anchorY,a+55,p.anchorY,'#6e6053',12);ellipse(a,p.anchorY,15,15,'#ab8962');ellipse(a,p.anchorY,6,6,'#68594e');line(a,p.anchorY,cx,y,'#625a50',3);line(x+9,y,cx,y-28,'#76624f',3);line(x+w-9,y,cx,y-28,'#76624f',3);line(cx,y-28,cx,p.anchorY,'#78664d',2)}
+ else if(p.kind==='swing'){const a=p.anchorX;const left=p.anchorX-Math.sin(p.angle)*p.length-30,right=p.anchorX+Math.sin(p.angle)*p.length+30;line(left-35,350,left-35,p.anchorY,'#735f4c',15);line(right+35,350,right+35,p.anchorY,'#735f4c',15);line(left-35,p.anchorY,right+35,p.anchorY,'#735f4c',15);line(left-35,p.anchorY+20,left+12,p.anchorY,'#9d805f',6);line(right+35,p.anchorY+20,right-12,p.anchorY,'#9d805f',6);ellipse(a,p.anchorY,12,12,'#c39d6e');line(a-5,p.anchorY,x+10,y,'#6f6050',3);line(a+5,p.anchorY,x+w-10,y,'#6f6050',3)}
+ else {const a=p.left-25,b=p.right+p.w+25;for(const q of [a,b]){line(q,350,q,p.anchorY,'#77695c',11);ellipse(q,p.anchorY,10,10,'#c09e70')}line(a,p.anchorY,b,p.anchorY,'#6c6960',3);ellipse(cx,p.anchorY,9,9,'#ac9270');line(cx,p.anchorY,cx,y-24,'#6a6255',3);line(cx,y-24,x+10,y,'#776957',3);line(cx,y-24,x+w-10,y,'#776957',3)}
+}
+function drawRideDeck(p){const [x,y,w,h]=rideRect(p,s.time);round(x,y,w,h,4,'#8e6a4b');round(x,y,w,5,2,'#d6b884');for(let j=x+13;j<x+w-5;j+=16){line(j,y+5,j,y+h-3,'#71543f',1);ellipse(j,y+7,2,2,'#bfa477')}round(x+5,y+h-5,w-10,5,2,'#706052')}
 function draw(t){const l=LEVELS[s.index],th=l.theme,b=BIOMES[th];g.setTransform(dpr*scale,0,0,dpr*scale,0,0);g.clearRect(0,0,W,450);art.background(l,W,camera,t,reduce);
 g.save();g.translate(-camera,0);
 for(const o of decor[s.index])if(o.x>camera-120&&o.x<camera+W+120)art.plant(o,b,t,reduce);
@@ -55,7 +62,9 @@ if(th===3){const sea=g.createLinearGradient(0,386,0,450);sea.addColorStop(0,'#8b
 if(th===4){for(const x of [410,845]){round(x-8,210,16,140,5,'#82776a');ellipse(x,218,13,13,'#d3b180')}line(410,222,845,222,'#817568',3);const p=ferryRect(l,s.time);line(p[0]+p[2]/2,222,p[0]+p[2]/2,p[1],'#82776a',3);ellipse(p[0]+p[2]/2,222,8,8,'#c89d68')}
 if(th===5){for(const x of [150,650,1120,1850,2270].filter(x=>l.solids.some(([a,y,w,h])=>y===350&&h>45&&x>=a&&x<=a+w))){line(x,350,x,245,'#695c76',5);line(x,246,x+18,246,'#695c76',4);ellipse(x+18,258,12,15,s.lever?'#ffdf91':'#a98ba4');round(x+12,250,12,16,4,s.lever?'#fff0b3':'#b8a0bd')}}
 if(th===1){round(300,207,95,143,8,'#c59a70');path('#a65c50',[[282,215],[348,155],[413,215]]);round(337,280,25,70,10,'#775650');round(321,230,20,27,9,'#f9dc9a');g.save();g.translate(410,302);g.rotate(s.lever?t*1.5:0);ellipse(0,0,40,40,'#a37452');ellipse(0,0,32,32,'#e5bc82');for(let j=0;j<8;j++){g.rotate(Math.PI/4);line(0,0,0,37,'#855c48',6)}ellipse(0,0,8,8,'#77574b');g.restore()}
+for(const p of l.rides||[])if(rideRect(p,s.time)[0]>camera-400&&rideRect(p,s.time)[0]<camera+W+400)drawRide(p,t);
 for(const [x,y,w,h] of solidRects(l,s)){if(x+w<camera-30||x>camera+W+30)continue;round(x,y,w,h,7,h<30?'#b38d61':b.soil);round(x,y,w,Math.min(h,13),5,b.top);for(let j=x+14;j<x+w-8;j+=26){if(h>45){ellipse(j,y+32+Math.sin(j)*9,8,3,'#8b614957');ellipse(j+5,y+68,5,2,'#d8ac7c60')}if(h>30&&Math.sin(j*8)>.0){line(j,y-2,j+3,y-10,'#427a62',2);ellipse(j+4,y-11,3,3,'#f4d28a')}}}
+for(const p of l.rides||[])drawRideDeck(p);
 drawLife(l,t);
 if(l.lever){const [x,y]=l.lever;round(x-16,y-16,32,16,5,'#a47750');line(x,y-13,x+(s.lever?15:-15),y-43,'#674f45',6);ellipse(x+(s.lever?15:-15),y-43,8,8,s.lever?'#9eda9c':'#eab665')}
 if(l.spring){const [x,y]=l.spring;line(x,y,x,y-20,'#497961',7);ellipse(x,y-17,28,10,'#9c74bb');ellipse(x,y-22,24,9,'#d5a6db');ellipse(x,y-21,8,5,'#f9df91')}
