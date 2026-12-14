@@ -1,5 +1,5 @@
 import {LEVELS,REGIONS,makeState,tick,rideRect,actionTarget,solidRects,predatorPose,podPose,thornPhase,guardianReady,bridgeProgress,shadowSurface,rideTime,damage,respawn,bridgeGeometry,bridgeSurfaces,deckHeight} from '../engine.mjs';
-import {campaignSave,canPlay,completeStage,BRIDGE_STYLES,echoLevel,finishEcho} from '../campaign.mjs';
+import {campaignSave,canPlay,completeStage,BRIDGE_STYLES,echoLevel,finishEcho,earnedPowers,stagePowers} from '../campaign.mjs';
 function assert(ok,msg){if(!ok)throw Error(msg)}
 assert(LEVELS.length===130&&REGIONS.length===13,'campaign size');
 assert(new Set(REGIONS.flatMap(r=>r.stages)).size===130,'unique levels');
@@ -10,9 +10,9 @@ assert(save.relics[0]&&save.unlocked===1,'relic and region unlock');
 const old=campaignSave({next:4,best:[1,2,3,4,0],completed:[true,true,true,true,false]},LEVELS,REGIONS);assert(old.unlocked===4&&old.completed[3]&&old.best[3]===4&&!old.completed[REGIONS[3].stages[0]],'legacy records');
 assert(campaignSave(JSON.parse(JSON.stringify(save)),LEVELS,REGIONS).next===save.next,'save roundtrip');
 for(const r of REGIONS){const l=LEVELS[r.stages[2]],s=makeState(r.stages[2]);s.x=l.relicPickup[0];s.y=310;tick(s,{});assert(s.relicFound&&s.power===r.power,'pickup '+r.name);const fin=LEVELS[r.stages[9]];assert(fin.guardian&&fin.finale,'finale');for(const id of r.stages){const q=LEVELS[id];for(const x of q.checks)assert(q.solids.some(([a,y,w,h])=>x>=a&&x<=a+w&&y===350&&h>=50),'ground checkpoint '+id)}}
-function route(id,variant=null){const l=variant||LEVELS[id],s=makeState(id,variant);let beat=l.echoStartBeat||0,phase=0,launched=-1;for(let n=0;n<36000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s)&&actionTarget(l,s)?.kind!=='call';
+function route(id,variant=null){const l=variant||LEVELS[id],s=makeState(id,variant,stagePowers(l,REGIONS));let beat=l.echoStartBeat||0,phase=0,launched=-1;for(let n=0;n<36000&&!s.finished;n++){let dir=1,jump=false,act=!!actionTarget(l,s)&&actionTarget(l,s)?.kind!=='call';
 const b=l.beats[beat];if(b){const x=s.x,k=b.kind;
-if(k==='G'||k==='J'){if(s.grounded&&x>b.jumpAt&&x<b.start+8)jump=true;if(x>b.end+50&&s.grounded){beat++;phase=0}}
+if(k==='G'||k==='J'){if(s.grounded&&x>(b.end-b.start>150?b.start-12:b.jumpAt)&&x<b.start+8)jump=true;if(!s.grounded&&s.vy>0&&!s.airUsed&&b.end-b.start>230&&x<b.end-30)jump=true;if(x>b.end+50&&s.grounded){beat++;phase=0}}
 else if(k==='M'||k==='E'){const p=l.switches[b.switch];if(!s.activated.includes(b.switch)&&p.y<350&&s.grounded&&x>p.x-92&&x<p.x-35)jump=true;if(!s.activated.includes(b.switch)&&x>p.x+16){dir=-1;if(s.grounded)jump=true}if(s.activated.includes(b.switch)&&bridgeProgress(l,s,b.switch)<1&&x>b.start-55)dir=0;if(x>b.end+35&&s.grounded){beat++;phase=0}}
 else if(['R','W','V'].includes(k)){const p=l.rides[b.ride],r=rideRect(p,rideTime(s,b.ride)),cx=r[0]+r[2]/2,approach=p.kind==='lift'?p.x+22:p.kind==='rail'?p.left+45:p.anchorX-Math.sin(p.angle)*p.length+22;
 if(phase===0&&x>=approach-12)phase=1;
@@ -24,7 +24,7 @@ else if(k==='S'){const shelf=l.solids.find(([x,y])=>x>b.start&&x<b.start+150&&y=
 else{for(const p of l.thorns)if(s.grounded&&p.x-x>20&&p.x-x<85)jump=true;for(const p of l.predators){const e=predatorPose(p,s.time);if(p.kind==='bramble'&&s.grounded&&e.x-x>10&&e.x-x<100)jump=true}for(const p of l.pods){const e=podPose(p,s.time);if(p.x-x>35&&p.x-x<85&&(e.state==='warn'||e.state==='fall'))dir=0}if(x>b.end-20&&s.grounded){beat++;phase=0}}
 }
 if(!b&&l.guardian&&s.guardianLit<l.guardian.nodes.length){const target=l.guardian.nodes[s.guardianLit];dir=s.x<target-18?1:s.x>target+18?-1:0;act=!!actionTarget(l,s)}
-tick(s,{dir,jump,act});if(s.falls>0)throw Error('fall '+id+' '+l.title+' beat '+beat+' phase '+phase+' x '+s.x+' t '+s.time);
+tick(s,{dir,jump,act,held:!!b&&['G','J'].includes(b.kind)&&b.end-b.start>150});if(s.falls>0)throw Error('fall '+id+' '+l.title+' beat '+beat+' phase '+phase+' x '+s.x+' t '+s.time);
 }
 assert(s.finished,'stuck '+id+' '+l.title+' beat '+beat+' phase '+phase+' x '+s.x+' y '+s.y+' t '+s.time);return s}
 for(let id=13;id<LEVELS.length;id++)route(id);
@@ -84,3 +84,11 @@ for(const style of ['lift','pontoon','draw','fold']){
  assert(s.y===310,'settle '+style);
 }
 console.log('PASS all nine progressive bridge poses; walking, shadows, real gaps and moving deck support');
+
+// Persistent abilities across region boundaries and revisits, including old save migration.
+const mastery=campaignSave({campaign:1,unlocked:3,relics:[true,true,true]},LEVELS,REGIONS);
+const learned=earnedPowers(mastery,REGIONS);assert(learned.includes('glide')&&learned.includes('reach')&&learned.includes('bounce'),'cumulative unlocks');
+const revisit=makeState(REGIONS[0].stages[0],null,learned);revisit.y=100;revisit.vy=400;tick(revisit,{held:true});assert(revisit.vy<=155,'revisit glide');tick(revisit,{jump:true,held:true});assert(revisit.airUsed&&revisit.vy<0,'combined double jump');revisit.vy=400;tick(revisit,{held:true});assert(revisit.vy<=155,'glide after double jump');respawn(revisit);assert(revisit.abilities.includes('bounce')&&!revisit.airUsed,'retention after fall');
+const newPlayer=makeState(REGIONS[0].stages[0],null,earnedPowers(campaignSave(null,LEVELS,REGIONS),REGIONS));newPlayer.y=100;newPlayer.vy=400;tick(newPlayer,{held:true});assert(newPlayer.vy>155,'no unearned glide');
+assert(earnedPowers(campaignSave(JSON.parse(JSON.stringify(mastery)),LEVELS,REGIONS),REGIONS).join()===learned.join(),'save reload');
+console.log('PASS cumulative mastery, revisit, combined input, respawn and migration');

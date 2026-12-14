@@ -6,7 +6,10 @@ export const BRIDGE_STYLES=['draw','lift','caps','pontoon','slide','fold','vine'
 const REGIONAL_POWERS=['glide','reach','bounce','grip','grip','lantern','ward','glide','reach','lift','call','call','ward'];
 const WEATHER=['clear','rain','mist','rain','snow','night','mist','rain','dusk','snow','dusk','rain','night'];
 export const POWER_NAMES={glide:'Leaf glide',reach:'Root resonance',bounce:'Air hop',ward:'Living ward',grip:'Surefoot',lantern:'Lantern glow',lift:'Wind sail',call:'Waykeeper whistle'};
-export const POWER_HELP={glide:'Hold jump while descending to glide.',reach:'Awaken amber root relays with the interaction symbol.',bounce:'Tap jump again while descending for an air hop.',ward:'Waystones renew one protective shell.',grip:'Keep your footing on wet stone and ice.',lantern:'Your light reveals the route and awakens lantern relays.',lift:'Hold jump within a rising air current to float higher.',call:'Use the interaction symbol at a transport dock to call its carrier.'};
+export const POWER_HELP={glide:'Hold jump while descending to glide.',reach:'Awaken amber root relays with the interaction symbol.',bounce:'Tap jump again while descending for an air hop; hold to glide afterward.',ward:'Waystones renew one protective shell.',grip:'Keep your footing on wet stone and ice.',lantern:'Awaken lantern relays with the interaction symbol.',lift:'Hold jump within a rising air current to float higher.',call:'Use the interaction symbol at a transport dock to call its carrier.'};
+// A relic grants its ability permanently; prior region access also preserves migrated progress.
+export function earnedPowers(save,regions){return [...new Set(regions.filter(r=>save.relics?.[r.id]||r.id<save.unlocked).map(r=>r.power))]}
+export function stagePowers(l,regions){return [...new Set(regions.filter(r=>r.id<l.region||(r.id===l.region&&l.stage>=4)).map(r=>r.power))]}
 export function buildCampaign(original){
  const levels=original.slice(),regions=[];
  for(let region=0;region<DEFS.length;region++){
@@ -33,7 +36,7 @@ export function buildCampaign(original){
    for(let j=0;j<seq.length;j++){
     const k=seq[j],start=x,hard=Math.min(3,Math.floor((stage-1)/3)),beat={kind:k,start};
     // Every encounter begins at a stable bank; a checkpoint follows every two encounters.
-    if(k==='G'||k==='J'){const gap=68+hard*14+Math.round(region*1.5)+(k==='J'?8:0);const a=x+gap;ground(a,a+310);if(k==='J'){l.solids.push([a+25,292-hard*4,115-hard*8,18]);l.seeds.push([a+75,258-hard*4])}else l.seeds.push([a+95,306]);if((weather==='snow'||weather==='rain')&&stage>=2)l.slick.push([a+85,100]);x=a+310;beat.end=a;beat.jumpAt=start-33}
+    if(k==='G'||k==='J'){const trained=region>0||stage>=4,hop=region>2||(region===2&&stage>=4);const gap=trained?(hop?232+Math.min(28,Math.round(region*2)+hard*5):184+hard*7)+(k==='J'?6:0):68+hard*14+(k==='J'?8:0);const a=x+gap;ground(a,a+310);if(k==='J'){l.solids.push([a+25,292-hard*4,115-hard*8,18]);l.seeds.push([a+75,258-hard*4])}else l.seeds.push([a+95,306]);if((weather==='snow'||weather==='rain')&&stage>=2)l.slick.push([a+85,100]);x=a+310;beat.end=a;beat.jumpAt=start-33}
     else if(k==='M'||k==='E'){const elevated=k==='E';const sy=elevated?285:350,sw=x-(elevated?105:150); if(elevated)l.solids.push([sw-55,sy,110,18]); const bridge=[x,350,220,22];const idx=l.switches.length;l.switches.push({x:sw,y:sy,bridge,style:l.bridgeStyle,duration:.68, ...(idx>0&&elevated?{requires:idx-1}:{}), ...(elevated?{reachY:27,reachX:48}:{}), ...(stage>=4&&power==='reach'&&!elevated?{resonant:true}:{}), ...(stage>=4&&power==='lantern'?{lantern:true}:{})});ground(x+220,x+530);l.seeds.push([x+305,306]);x+=530;Object.assign(beat,{switch:idx,end:start+220})}
     else if(k==='R'||k==='W'||k==='V'){
      if(k==='V'){const p={kind:'lift',x:x-50,yLow:350,yHigh:190,w:125,h:20,period:5.8-hard*.2,offset:0,anchorX:x+10,anchorY:65};l.rides.push(p);l.solids.push([x+90,190,130,22]);ground(x+305,x+645);l.seeds.push([x+155,156]);x+=645;Object.assign(beat,{ride:l.rides.length-1,end:start+305})}
