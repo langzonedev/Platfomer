@@ -48,3 +48,6 @@ Replaces the earlier full-deployment collision gate. Visible horizontal bridge s
 
 ## v0.8.0 — cumulative mastery
 Earned relic abilities persist across regions and on revisits, including migrated saves. Existing touch zones remain; hold jump to glide, tap again while descending to air-hop, then hold to glide again. Existing contextual relays and carrier calls, passive ward and grip remain. Generated jump encounters widen after glide and again after air-hop; legacy layouts and existing post-game echo routes are retained. Campaign traversal and engine checks executed in authoring isolate; physical device and difficulty QA pending. Dedicated ability-gated secret routes and full legacy layout redesign remain follow-up.
+
+## v0.8.1 — collectible protection
+Shield is a temporary one-hit shellfruit pickup only. No automatic shield at stage start, relic pickup, checkpoint or respawn. Existing relic records and permanent mobility powers retained; map guidance updated. Existing shell placement and retry rules retained. Engine and campaign checks run in authoring isolate; device playtesting pending.

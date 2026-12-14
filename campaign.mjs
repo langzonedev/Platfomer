@@ -5,11 +5,11 @@ const DEFS=[[0,"Windwhistle Meadows","Relight the meadow shrine","Breeze Seed","
 export const BRIDGE_STYLES=['draw','lift','caps','pontoon','slide','fold','vine','rope','root','draw','rope','lift','root'];
 const REGIONAL_POWERS=['glide','reach','bounce','grip','grip','lantern','ward','glide','reach','lift','call','call','ward'];
 const WEATHER=['clear','rain','mist','rain','snow','night','mist','rain','dusk','snow','dusk','rain','night'];
-export const POWER_NAMES={glide:'Leaf glide',reach:'Root resonance',bounce:'Air hop',ward:'Living ward',grip:'Surefoot',lantern:'Lantern glow',lift:'Wind sail',call:'Waykeeper whistle'};
-export const POWER_HELP={glide:'Hold jump while descending to glide.',reach:'Awaken amber root relays with the interaction symbol.',bounce:'Tap jump again while descending for an air hop; hold to glide afterward.',ward:'Waystones renew one protective shell.',grip:'Keep your footing on wet stone and ice.',lantern:'Awaken lantern relays with the interaction symbol.',lift:'Hold jump within a rising air current to float higher.',call:'Use the interaction symbol at a transport dock to call its carrier.'};
+export const POWER_NAMES={glide:'Leaf glide',reach:'Root resonance',bounce:'Air hop',ward:'Shellfruit protection',grip:'Surefoot',lantern:'Lantern glow',lift:'Wind sail',call:'Waykeeper whistle'};
+export const POWER_HELP={glide:'Hold jump while descending to glide.',reach:'Awaken amber root relays with the interaction symbol.',bounce:'Tap jump again while descending for an air hop; hold to glide afterward.',ward:'Collect a shellfruit for temporary protection against one hit.',grip:'Keep your footing on wet stone and ice.',lantern:'Awaken lantern relays with the interaction symbol.',lift:'Hold jump within a rising air current to float higher.',call:'Use the interaction symbol at a transport dock to call its carrier.'};
 // A relic grants its ability permanently; prior region access also preserves migrated progress.
-export function earnedPowers(save,regions){return [...new Set(regions.filter(r=>save.relics?.[r.id]||r.id<save.unlocked).map(r=>r.power))]}
-export function stagePowers(l,regions){return [...new Set(regions.filter(r=>r.id<l.region||(r.id===l.region&&l.stage>=4)).map(r=>r.power))]}
+export function earnedPowers(save,regions){return [...new Set(regions.filter(r=>save.relics?.[r.id]||r.id<save.unlocked).map(r=>r.power).filter(p=>p!=='ward'))]}
+export function stagePowers(l,regions){return [...new Set(regions.filter(r=>r.id<l.region||(r.id===l.region&&l.stage>=4)).map(r=>r.power).filter(p=>p!=='ward'))]}
 export function buildCampaign(original){
  const levels=original.slice(),regions=[];
  for(let region=0;region<DEFS.length;region++){

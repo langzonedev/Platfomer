@@ -31,7 +31,7 @@ for(let id=13;id<LEVELS.length;id++)route(id);
 // Check each real power and guardian gate independently of route scripts.
 const glide=makeState(REGIONS[0].stages[3]);glide.y=100;glide.vy=400;tick(glide,{held:true});assert(glide.vy<=155,'glide slows descent');
 const hop=makeState(REGIONS[2].stages[3]);hop.y=200;hop.vy=150;tick(hop,{jump:true});assert(hop.vy<0&&hop.airUsed,'air hop');
-const ward=makeState(REGIONS[6].stages[3]);ward.x=LEVELS[ward.index].checks[0];ward.y=310;tick(ward,{});assert(ward.shield,'ward checkpoint');
+const ward=makeState(REGIONS[6].stages[3]);ward.x=LEVELS[ward.index].checks[0];ward.y=310;tick(ward,{});assert(!ward.shield,'checkpoint grants no shield');
 const reach=makeState(REGIONS[1].stages[3]),rl=LEVELS[reach.index],sw=rl.switches.find(p=>p.resonant);reach.x=sw.x;reach.y=sw.y-40;assert(actionTarget(rl,reach),'resonant relay');reach.power=null;assert(!actionTarget(rl,reach),'no resonance without power');
 const gId=REGIONS[0].stages[9],gL=LEVELS[gId],gs=makeState(gId);gs.core=true;gs.x=gL.exit;tick(gs,{});assert(!gs.finished,'guardian gates exit');gs.x=gL.guardian.nodes[0];gs.y=310;gs.time=0;assert(guardianReady(gL,gs),'window');tick(gs,{act:true});assert(gs.guardianLit===1,'first relay');gs.x=gL.guardian.nodes[2];tick(gs,{act:true});assert(gs.guardianLit===1,'ordered relays');
 const migrated=campaignSave({next:4,best:[1,2,3,4,0],completed:[true,true,true,true,false]},LEVELS,REGIONS);const oldId=REGIONS[3].stages[7];assert(completeStage(migrated,LEVELS,REGIONS,oldId,2)===REGIONS[3].stages[0],'legacy replay returns to available stage');
@@ -92,3 +92,6 @@ const revisit=makeState(REGIONS[0].stages[0],null,learned);revisit.y=100;revisit
 const newPlayer=makeState(REGIONS[0].stages[0],null,earnedPowers(campaignSave(null,LEVELS,REGIONS),REGIONS));newPlayer.y=100;newPlayer.vy=400;tick(newPlayer,{held:true});assert(newPlayer.vy>155,'no unearned glide');
 assert(earnedPowers(campaignSave(JSON.parse(JSON.stringify(mastery)),LEVELS,REGIONS),REGIONS).join()===learned.join(),'save reload');
 console.log('PASS cumulative mastery, revisit, combined input, respawn and migration');
+
+const fullMastery=earnedPowers(completedCampaign,REGIONS);assert(!fullMastery.includes('ward'),'shield not permanent');
+const shellLevel={...LEVELS[REGIONS[0].stages[0]],shells:[100],checks:[200],relicPickup:[300,310],power:'ward'};const shell=makeState(REGIONS[0].stages[0],shellLevel,[...fullMastery,'ward']);assert(!shell.shield&&!shell.abilities.includes('ward'),'no shield on entry');shell.x=100;tick(shell,{});assert(shell.shield,'shell pickup');damage(shell);assert(!shell.shield,'one hit consumes shell');shell.x=200;shell.y=310;tick(shell,{});assert(!shell.shield,'checkpoint does not replenish');shell.x=300;shell.y=310;tick(shell,{});assert(shell.relicFound&&!shell.shield&&!shell.abilities.includes('ward'),'relic does not grant shield');respawn(shell);assert(!shell.shield,'no shield on respawn');console.log('PASS collectible-only shield lifecycle');
