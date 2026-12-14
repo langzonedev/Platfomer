@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {LEVELS,podPose} from '../engine.mjs';
-import {BIOMES,terrainDecor,createWorldArt,ridgePoints} from '../world.mjs';
+import {BIOMES,terrainDecor,createWorldArt,ridgePoints,nightLanterns} from '../world.mjs';
 assert.equal(BIOMES.length,13);assert.equal(new Set(BIOMES.map(b=>b.land)).size,13);
 const kinds=new Set();for(const l of LEVELS){const a=terrainDecor(l);assert.deepEqual(a,terrainDecor(l));for(const o of a){assert(l.solids.some(([x,y,w,h])=>o.x>=x&&o.x<=x+w&&o.y===y&&h>=50));kinds.add(o.kind)}}assert(kinds.size>=7);
 const calls=[];const g=new Proxy({}, {get:(o,k)=>(k==='createLinearGradient'||k==='createRadialGradient')?()=>({addColorStop(){}}):()=>calls.push(k),set:()=>true});const draw=()=>{};const art=createWorldArt(g,draw,draw,draw,draw);
@@ -30,3 +30,14 @@ const gameContext={...engineExports,...campaignExports,...worldExports,document,
 const run=new Function(...Object.keys(gameContext),gameSource+"\nreturn {drawAll(){for(const r of REGIONS){for(const id of r.stages){start(id);draw(1);updateHUD()}start(r.stages[8],true);draw(1);updateHUD()}},echoFlow(){start(REGIONS[0].stages[8],true);s.core=true;s.finished=true;finish();showMap();return {saved:JSON.parse(localStorage.getItem('tavi-v1')).echoes[0],label:$('echoButton').textContent}},finaleFlow(){start(REGIONS[12].stages[9]);s.x=LEVELS[s.index].exit;s.core=true;s.guardianLit=LEVELS[s.index].guardian.nodes.length;s.activated=LEVELS[s.index].switches.map((_,k)=>k);s.finished=true;finish();draw(1);const entering=mode;for(let i=0;i<100;i++)frame(1000+i*50);return {entering,mode,title:$('title').textContent}}};")(...Object.values(gameContext));
 run.drawAll();const echo=run.echoFlow();if(!echo.saved||!echo.label.includes('Revisit'))throw Error('echo UI persistence');const final=run.finaleFlow();if(final.entering!=='ceremony'||final.mode!=='end'||!final.title.includes('mother tree'))throw Error('finale UI sequence');
 console.log('PASS complete game draw smoke, echo map and finale ceremony');
+
+// Night lighting is anchored to scenery, independent of player movement and power.
+const night={night:true,solids:[[0,350,600,100],[700,350,200,100]],checks:[120],switches:[{x:500,y:340}]};
+const radii=[];const lightContext={fillRect(){},createRadialGradient(...args){radii.push(args);return {addColorStop(){}}}};
+const lightArt=createWorldArt(lightContext,draw,draw,draw,draw);
+const state={x:150,y:310,power:'lantern',checkpoint:120,activated:[0]};
+lightArt.atmosphere(night,900,0,1,false,state);const fixed=radii.splice(0);assert(fixed.length>=4);
+lightArt.atmosphere(night,900,0,1,false,{...state,x:440,y:180,power:'shield'});assert.deepEqual(radii.splice(0),fixed);
+lightArt.atmosphere({...night,night:false},900,0,1,false,state);assert.equal(radii.length,0);assert.deepEqual(nightLanterns({...night,night:false}),[]);
+assert(nightLanterns(night).every(([x])=>night.solids.some(([a,y,w,h])=>y===350&&h>=50&&x>=a&&x<=a+w)));
+console.log('PASS stationary night lanterns, player-independent lighting and unchanged day atmosphere');

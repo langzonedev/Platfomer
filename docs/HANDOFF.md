@@ -43,3 +43,5 @@ Return journeys begin near the restored waystone, so the player explores the new
 
 ## v0.7.1 — bridge contact
 Replaces the earlier full-deployment collision gate. Visible horizontal bridge sections support the player as they extend, raised decks carry a standing rider, and hinged deck tops use their actual slope. Collision and shadows derive from the deployment pose; the unbuilt gap remains empty. All nine styles retain their visual identities. Original instant bridges, save records and base movement are unchanged. Automated tests verify actual no-wait crossings, partial contact and shadow gaps. Physical-device visual review remains pending.
+
+- Night lighting: replaced player-centred ambient glow with fixed trail lanterns alongside existing checkpoint/switch lights. Ability effects unchanged. Added regression coverage; device visual QA pending.
